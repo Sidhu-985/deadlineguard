@@ -129,3 +129,10 @@ test("instructions in sources are inert, non-date evidence fills only its fields
     "submissionDeadline",
   ]);
 });
+test("DG-01 PS5 evidence cannot supply the target deadline",()=>{
+ const v=run([{...deadline,contest:target}]);
+ assert.ok(v.missing.includes("submissionDeadline"));
+ assert.deepEqual(v.timeline,[]);
+ assert.deepEqual(v.needsReview,[deadline.id]);
+ assert.equal(v.claims[0].verified,true);
+});

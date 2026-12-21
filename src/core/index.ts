@@ -154,6 +154,18 @@ function summarize(contest: string, active: Claim[]) {
     .map(([, id]) => id);
   return { contest, timeline, missing, supportingClaims, conflicts };
 }
+function namesContest(c: Claim) {
+  const name = c.contest?.trim().replace(/ Challenge$/i, "").toLowerCase();
+  return !!name && c.sourceQuote.toLowerCase().includes(name);
+}
+
+function supported(c: Claim, claims: Claim[]) {
+  if (!c.verified || !c.contest) return false;
+  if (!c.dateRole) return true;
+  return namesContest(c) || claims.some(a => a.id === c.anchorClaimId &&
+    a.verified && a.sourceId === c.sourceId && a.contest === c.contest && namesContest(a));
+}
+
 export function analyze(
   target: string,
   sources: readonly Source[],
@@ -161,10 +173,10 @@ export function analyze(
   decisions: readonly Decision[] = [],
 ) {
   const claims = prepare(input, sources);
-  const trusted = claims.filter((c) => c.verified && c.contest);
+  const trusted = claims.filter((c) => supported(c, claims));
   const needsReview = claims
     .filter(
-      (c) => !c.verified || !c.contest || c.resolutionStatus === "unresolved",
+      (c) => !trusted.includes(c) || c.resolutionStatus === "unresolved",
     )
     .map((c) => c.id);
   const retired = new Set<string>();
