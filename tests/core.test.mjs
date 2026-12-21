@@ -136,3 +136,8 @@ test("DG-01 PS5 evidence cannot supply the target deadline",()=>{
  assert.deepEqual(v.needsReview,[deadline.id]);
  assert.equal(v.claims[0].verified,true);
 });
+test("DG-02 result evidence cannot establish a deadline",()=>{
+ const v=run([{...result,milestone:"submission",dateRole:"deadline"}]);
+ assert.ok(v.missing.includes("submissionDeadline"));
+ assert.deepEqual(v.needsReview,[result.id]);
+});

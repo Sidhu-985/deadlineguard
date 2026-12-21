@@ -162,6 +162,9 @@ function namesContest(c: Claim) {
 function supported(c: Claim, claims: Claim[]) {
   if (!c.verified || !c.contest) return false;
   if (!c.dateRole) return true;
+  if (c.milestone === "submission" && c.dateRole === "deadline" &&
+    (!/\b(submission[s]?|submit)\b/i.test(c.sourceQuote) ||
+      /\bresults?\b/i.test(c.sourceQuote))) return false;
   return namesContest(c) || claims.some(a => a.id === c.anchorClaimId &&
     a.verified && a.sourceId === c.sourceId && a.contest === c.contest && namesContest(a));
 }
