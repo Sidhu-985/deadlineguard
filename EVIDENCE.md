@@ -1,5 +1,20 @@
 # DeadlineGuard evidence log
 
+## Public demo verification after push
+
+| Field | Entry |
+|---|---|
+| Date and lifecycle stage | 21 December 2026 — Test and Ship |
+| Goal | Check the public demo after the lint fix was pushed. |
+| Codex features used | Browser interaction with the deployed page, inspection of rendered text and source controls. |
+| Model and reasoning effort, and why | GPT-6 Codex with inherited settings for a focused browser check. Exact effort unavailable. |
+| What Codex got wrong, and how it was caught | No discrepancy observed in the tested flows. The page alone does not establish the deployed commit or GitHub Actions status. |
+| Result: commit or pull request link | [Live demo](https://deadlineguard-tan.vercel.app/) passed the checks below after the reported push of [51861b5](https://github.com/Sidhu-985/deadlineguard/commit/51861b5). |
+
+- Both sources showed one Build with Codex result conflict between 12 February 2027 and the clearly labelled SYNTHETIC 14 February 2027.
+- All four View evidence controls opened and displayed the expected quotes. The PS5 + GTA 6 submission deadline (19 December 2026) and results (23 January 2027) appeared separately.
+- Sample 01 only showed one source, zero conflicts and the 12 February result. Switching back restored the conflict. The target submission deadline stayed missing in both modes.
+
 ## Fresh-clone lint regression
 
 | Field | Entry |
