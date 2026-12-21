@@ -1,0 +1,16 @@
+{
+  "id": "SYNTHETIC",
+  "text": "SYNTHETIC\nBuild with Codex results on 14 February 2027",
+  "claim": {
+    "id": "s1",
+    "sourceId": "SYNTHETIC",
+    "sourceQuote": "Build with Codex results on 14 February 2027",
+    "contest": "Build with Codex",
+    "milestone": "result",
+    "dateRole": "announcement",
+    "normalizedDate": "2027-02-14",
+    "rawDate": "14 February 2027",
+    "resolutionStatus": "explicit",
+    "verified": false
+  }
+}

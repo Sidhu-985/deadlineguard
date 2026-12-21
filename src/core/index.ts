@@ -1,0 +1,216 @@
+export type Claim = Readonly<{
+  id: string;
+  contest: string | null;
+  milestone:
+    | "registration"
+    | "event"
+    | "submission"
+    | "result"
+    | "other"
+    | "entryMethod"
+    | "eligibility";
+  dateRole:
+    | "opens"
+    | "closes"
+    | "starts"
+    | "ends"
+    | "deadline"
+    | "announcement"
+    | "closure"
+    | null;
+  rawDate: string | null;
+  normalizedDate: string | null;
+  sourceId: string;
+  sourceQuote: string;
+  resolutionStatus: "explicit" | "derived" | "unresolved";
+  verified: boolean;
+  round?: string;
+  label?: string;
+  value?: string;
+  anchorClaimId?: string;
+  supersedesId?: string;
+  time?: string;
+  zone?: string;
+  note?: string;
+}>;
+export type Source = Readonly<{
+  id: string;
+  text: string;
+  publicationDate?: string | null;
+  seenDate?: string | null;
+}>;
+export type Decision = Readonly<{
+  action: "choose";
+  claimIds: readonly string[];
+  chosenId: string;
+  timestamp: string;
+}>;
+const lf = (text: string) => text.replaceAll("\r\n", "\n");
+function valid(day?: string | null): day is string {
+  return (
+    !!day &&
+    /^\d{4}-\d\d-\d\d$/.test(day) &&
+    Number.isFinite(Date.parse(day)) &&
+    new Date(day).toISOString().slice(0, 10) === day
+  );
+}
+function explicitDate(c: Claim) {
+  const match = c.rawDate?.match(
+    /^(\d{1,2})(?:st|nd|rd|th)? ([a-z]+) (\d{4})(?: \(Today\))?$/i,
+  );
+  if (!match) return c.normalizedDate;
+  const month =
+    "january february march april may june july august september october november december"
+      .split(" ")
+      .indexOf(match[2].toLowerCase()) + 1;
+  return [
+    match[3],
+    String(month).padStart(2, "0"),
+    match[1].padStart(2, "0"),
+  ].join("-");
+}
+function prepare(input: readonly Claim[], sources: readonly Source[]): Claim[] {
+  const texts = new Map(sources.map((s) => [s.id, lf(s.text)]));
+  const checked = input.map((c) => ({
+    ...c,
+    verified:
+      !!c.sourceQuote.trim() &&
+      !!texts.get(c.sourceId)?.includes(lf(c.sourceQuote)),
+  }));
+  return checked.map((c): Claim => {
+    if (!c.dateRole) return c;
+    const word = c.rawDate?.toLowerCase();
+    const unresolved: Claim = {
+      ...c,
+      normalizedDate: null,
+      resolutionStatus: "unresolved",
+    };
+    if (word === "tomorrow" || word === "today") {
+      const anchor = checked.find(
+        (a) =>
+          a.id === c.anchorClaimId &&
+          a.verified &&
+          a.sourceId === c.sourceId &&
+          a.contest === c.contest &&
+          a.resolutionStatus === "explicit",
+      );
+      const base = c.anchorClaimId
+        ? anchor && explicitDate(anchor)
+        : sources.find((s) => s.id === c.sourceId)?.publicationDate;
+      if (!valid(base)) return unresolved;
+      const date = new Date(base);
+      if (word === "tomorrow") date.setUTCDate(date.getUTCDate() + 1);
+      return {
+        ...c,
+        normalizedDate: date.toISOString().slice(0, 10),
+        resolutionStatus: "derived",
+      };
+    }
+    const day = explicitDate(c);
+    return valid(day) && c.resolutionStatus === "explicit"
+      ? { ...c, normalizedDate: day }
+      : unresolved;
+  });
+}
+function groupKey(c: Claim) {
+  return JSON.stringify([
+    c.contest,
+    c.milestone,
+    c.milestone === "other" ? c.label : null,
+    c.round,
+    c.dateRole,
+  ]);
+}
+function summarize(contest: string, active: Claim[]) {
+  const items = active.filter((c) => c.contest === contest);
+  const missing: string[] = [];
+  if (
+    !items.some(
+      (c) => c.milestone === "submission" && c.dateRole === "deadline",
+    )
+  )
+    missing.push("submissionDeadline");
+  for (const field of ["entryMethod", "eligibility"])
+    if (!items.some((c) => c.milestone === field && c.value?.trim()))
+      missing.push(field);
+  const supportingClaims = items
+    .filter((c) => c.dateRole === "closure" && c.normalizedDate)
+    .map((c) => c.id);
+  const groups = new Map<string, Map<string, string>>();
+  for (const c of items) {
+    if (!c.normalizedDate || !c.dateRole || c.dateRole === "closure") continue;
+    const key = groupKey(c);
+    const dates = groups.get(key) ?? new Map<string, string>();
+    if (!dates.has(c.normalizedDate)) dates.set(c.normalizedDate, c.id);
+    groups.set(key, dates);
+  }
+  const alternatives = [...groups.values()];
+  const conflicts = alternatives
+    .filter((g) => g.size > 1)
+    .map((g) => [...g.values()]);
+  const timeline = alternatives
+    .flatMap((g) => [...g.entries()])
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, id]) => id);
+  return { contest, timeline, missing, supportingClaims, conflicts };
+}
+export function analyze(
+  target: string,
+  sources: readonly Source[],
+  input: readonly Claim[],
+  decisions: readonly Decision[] = [],
+) {
+  const claims = prepare(input, sources);
+  const trusted = claims.filter((c) => c.verified && c.contest);
+  const needsReview = claims
+    .filter(
+      (c) => !c.verified || !c.contest || c.resolutionStatus === "unresolved",
+    )
+    .map((c) => c.id);
+  const retired = new Set<string>();
+  for (const c of trusted) {
+    const prior = trusted.find((p) => p.id === c.supersedesId);
+    if (
+      prior &&
+      prior !== c &&
+      c.normalizedDate &&
+      groupKey(prior) === groupKey(c)
+    )
+      retired.add(prior.id);
+  }
+  const eligible = trusted.filter((c) => !retired.has(c.id));
+  // Replay choices by date so duplicate evidence cannot reopen an old conflict.
+  const hidden = new Set<string>();
+  for (const d of decisions) {
+    const chosen = eligible.find((c) => c.id === d.chosenId);
+    if (!chosen?.normalizedDate || !d.claimIds.includes(chosen.id)) continue;
+    const peers = eligible.filter((c) => groupKey(c) === groupKey(chosen));
+    const reviewed = new Set(
+      peers
+        .filter((c) => d.claimIds.includes(c.id))
+        .map((c) => c.normalizedDate),
+    );
+    for (const c of peers) {
+      if (!reviewed.has(c.normalizedDate)) continue;
+      if (c.normalizedDate === chosen.normalizedDate) hidden.delete(c.id);
+      else hidden.add(c.id);
+    }
+  }
+  const active = eligible.filter((c) => !hidden.has(c.id));
+  const otherContests = [];
+  for (const name of new Set(active.map((c) => c.contest))) {
+    if (!name || name === target) continue;
+    const { contest, timeline, missing, supportingClaims } = summarize(
+      name,
+      active,
+    );
+    otherContests.push({ contest, timeline, missing, supportingClaims });
+  }
+  return {
+    ...summarize(target, active),
+    claims,
+    needsReview,
+    otherContests,
+    decisions,
+  };
+}
