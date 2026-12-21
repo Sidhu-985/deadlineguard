@@ -1,0 +1,28 @@
+Source: email from hackathon platform. Received 4 December 2026, 07:19 IST.
+Subject: Twilio Voice AI Hackathon: You're in! Let's build a voice agent
+
+Welcome to the Twilio Voice AI Hackathon!
+
+Soon you'll pick up the phone and talk to an AI agent you built. Here is everything you need to start.
+
+What to Build
+A real-time voice AI agent built with Conversation Relay or Agent Connect (recommended), or Media Streams or Elastic SIP Trunking. Pick a track:
+- Track 1: The Voice AI Agent. An agent or phone hotline that does real work.
+- Track 2: The Voice-First NPC. A character that comes to life on a live call.
+
+What to Submit
+- A working project and a text description
+- A public code repository with an open source license
+- A demo video under 3 minutes, public on YouTube
+
+Deadline: January 25, 2027 at 5:00 pm PT
+
+Get Started
+1. Get free Twilio access. Create a free account on the Twilio website.
+2. Clone a starter kit. Grab the OpenAI, Anthropic, or Gemini kit from the resources page. Make your first call today.
+3. Join the Twilio Discord. Ask questions and find teammates.
+4. Bookmark the FAQ. A quick skim now saves time later. The Official Rules are the final word.
+
+Use AI, show your work. AI tools can help you code, plan, and write. Your submission must show your real, working agent. Judges want to see your ideas and your work.
+
+Know the deadline. You can edit your submission as often as you like before the deadline. After that, it is locked. Do not change your repo, video, or linked materials.

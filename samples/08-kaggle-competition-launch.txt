@@ -1,0 +1,21 @@
+Source: email from competition platform. Received 18 December 2026, 03:01 IST.
+Subject: Competition Launch: Novartis - Breast Cancer Progression Prediction
+
+Hi [participant],
+
+When breast cancer spreads, care teams often can't tell for months whether a treatment is working. Progression-free survival (PFS) tracks how long a patient lives before the disease gets worse. It's one of the main ways to evaluate new therapies.
+
+In this competition, Novartis is asking you to predict PFS early, using a patient's history plus their first 99 days of treatment, including the first follow-up visit.
+
+Learn More
+
+New early stage indicators of progression could inform how future trials are designed and how real-world evidence is used to treat breast cancer.
+
+Total Prizes:
+$50,000
+
+Entry Deadline:
+March 11, 2027
+
+Good luck,
+[Kaggle staff name removed]

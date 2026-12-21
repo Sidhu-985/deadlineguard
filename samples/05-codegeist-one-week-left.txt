@@ -1,0 +1,17 @@
+Source: email from hackathon platform. Received 15 December 2026, 22:32 IST.
+Subject: One week left: your Codegeist submission checklist - Codegeist 2026: Build with context. Ship with confidence.
+
+Submissions are due Tuesday, December 22, 2026 at 12:00 pm PT. With the holidays coming up, submit early. You can keep editing until the deadline.
+
+Submission checklist
+- Your app is built on Forge and integrates with at least one Atlassian product or platform capability
+- Demo video is under five minutes, public on YouTube, and shows your app working
+- Installation link works, with testing instructions for every configuration step and integration
+- App ID from the Developer Console is included
+- Description explains your app's features and how it meets the main technology requirement
+- Category is selected with a short explanation, plus any bonus prize (and your Marketplace link if applicable)
+- Building on an existing app? Explain what you built or changed during the submission period
+- Teammates have accepted their invitations
+- Every required field is complete, including your project start date, the Forge feedback and AI tools questions, the survey questions, and the eligibility checkboxes
+
+Once the deadline passes, your submission is locked. Want to keep building? Work on a copy.

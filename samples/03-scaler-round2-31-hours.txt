@@ -1,0 +1,23 @@
+Source: email from hackathon organiser. Received 29 November 2026, 16:33 IST.
+Subject: ~31 hours left in Round 2. Here's where you should be
+
+A quick checkpoint so you're not scrambling on Monday night.
+
+Hi [participant], Round 2 of the Wispr x Scaler Hackathon closes tomorrow, 30 Nov at 11:59 PM. That's about 31 hours from now. Here's a quick checkpoint so you can finish without a last-minute rush.
+
+By tonight
+- Your core flow works
+- Code is in a public repo, and docker compose up starts the app on a fresh clone
+- Environment variables and API keys are listed in the README
+
+By tomorrow afternoon
+- Video walkthrough recorded and uploaded as a public YouTube link
+- Idea deck done: problem and solution, addressable market, downstream dependencies, go-to-market plan
+- Optional: your prototype deployed to a public link
+- Submitted, with hours to spare
+
+Behind schedule? Cut features, not required items. If the repo, YouTube video or deck is missing, your submission is incomplete.
+
+On the line: ₹30 lakh across 15 winning teams, interview opportunities at Wispr, a free 1-year Wispr Flow subscription for every finalist, and 500 spots at the in-person finale.
+
+Warm regards, Team Scaler × Wispr Flow

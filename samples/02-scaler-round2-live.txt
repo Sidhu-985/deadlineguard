@@ -1,0 +1,21 @@
+Source: email from hackathon organiser. Received 27 November 2026, 13:45 IST.
+Subject: Round 2 is live. Time to build
+
+Hi [participant], You've finished all three Round 1 activities, so you're in. Round 2 of the Wispr x Scaler Hackathon, the main build round, is now live.
+
+The brief: build a working prototype for the theme in your problem statement. It doesn't need to be a full product. Build it with Wispr Flow: dictate your requirements, prompt your AI coding tool by voice, and write your README and deck out loud.
+
+What you'll submit:
+- Codebase (required): a public repo built on the Docker Compose template. docker compose up must start your app with no extra steps. List any environment variables or API keys in the README.
+- Video walkthrough (required): a public YouTube link showing your prototype running and its core flow.
+- Idea deck (required): an investment-style deck covering the problem and your solution, the addressable market, downstream dependencies (voice providers, models, APIs) and your go-to-market plan.
+- Deployed link (optional): a public URL to your prototype, if you have one.
+If any required item is missing, your submission is incomplete.
+
+Deadline: 30 Nov, 11:59 PM. The submit button turns off at that time, and late entries aren't accepted.
+
+What's at stake: ₹30 lakh across 15 winning teams, interview opportunities at Wispr, a free 1-year Wispr Flow subscription for every finalist, and 500 team spots at the in-person finale.
+
+[Start building in Round 2: link removed]
+
+Build for the way India talks. Warm regards, Team Scaler × Wispr Flow

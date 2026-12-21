@@ -1,0 +1,22 @@
+Source: email from hackathon platform. Received 11 December 2026, 11:28 IST.
+Subject: GHCI 27 Hackathon | Round 1 Submission Instructions
+
+Dear [participant], Greetings from MyCareernet! We are pleased to inform you that Round 1 of the GHCI 27 Hackathon is scheduled from 11th to 13th December 2026. The submission link will be shared with both Team Leads and Individual Participants at their respective registered email addresses on 11th December 2026.
+
+For team submissions, only the Team Lead needs to submit the team's idea through the portal. Team members are requested to coordinate with their Team Lead to ensure the submission is completed before the deadline. Individual participants must submit their ideas directly through the link shared with them.
+
+Round 1 – Submission Details:
+- Submission Window: 11th–13th December 2026
+- Submission Format: Online portal submission only (PDF submissions will not be accepted).
+- Word Limit: Maximum 500 words.
+- Submission Deadline: 13th December 2026.
+
+Important Instructions:
+- Please check your registered email address for the submission link.
+- Only Team leader will receive the submission link
+- Individual participants must submit their ideas directly through the link shared with them.
+- Submissions after 13th December 2026 will not be accepted. No extensions or alternative submission arrangements will be provided.
+
+For complete contest guidelines, participation rules, and Problem Statements, please refer to the GHCI 27 contest page.
+
+Kind regards, MyCareernet Team
