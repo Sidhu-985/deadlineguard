@@ -106,15 +106,22 @@ function prepare(input: readonly Claim[], sources: readonly Source[]): Claim[] {
       const anchor = checked.find(
         (a) =>
           a.id === c.anchorClaimId &&
+          a.id !== c.id && a.milestone === c.milestone && a.round === c.round &&
+          !!a.rawDate?.match(/\(Today\)$/i) && namesContest(a) &&
+          (c.dateRole !== "closure" || a.dateRole === "deadline") &&
           a.verified &&
           a.sourceId === c.sourceId &&
           a.contest === c.contest &&
           a.resolutionStatus === "explicit",
       );
-      const base = c.anchorClaimId
-        ? anchor && explicitDate(anchor)
-        : sources.find((s) => s.id === c.sourceId)?.publicationDate;
-      if (!valid(base)) return unresolved;
+      const published=sources.find(s=>s.id===c.sourceId)?.publicationDate;
+      const base=c.anchorClaimId ? anchor && explicitDate(anchor) : published;
+      if(!valid(base) || (published && published!==base))return unresolved;
+      if(anchor){
+        const text=texts.get(c.sourceId) ?? "";
+        const tail=text.split(lf(anchor.sourceQuote));
+        if(tail.length!==2 || !tail[1].trimStart().startsWith(lf(c.sourceQuote)))return unresolved;
+      }
       const date = new Date(base);
       if (word === "tomorrow") date.setUTCDate(date.getUTCDate() + 1);
       const day = date.toISOString().slice(0, 10);

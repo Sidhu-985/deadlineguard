@@ -180,6 +180,20 @@ test("DG-08 distinguish missing, unresolved, available and conflicting deadlines
  assert.equal(conflict.fieldStatus.submissionDeadline,"conflicting");
  assert.equal(conflict.fieldStatus.eligibility,"missing");
 });
+test("DG-05 a result cannot anchor a submission closure",()=>{
+ const v=run([claims[3],{...closure,anchorClaimId:"01-4"}]);
+ assert.equal(v.claims[1].normalizedDate,null);
+ assert.equal(v.claims[1].resolutionStatus,"unresolved");
+ assert.ok(v.needsReview.includes(closure.id));
+});
+test("DG-05 reject an unrelated anchor even when the cached day agrees",()=>{
+ const v=run([claims[3],{...closure,anchorClaimId:"01-4",normalizedDate:"2027-01-24"}]);
+ assert.equal(v.claims[1].verified,false);
+});
+test("DG-05 contradictory publication date needs review",()=>{
+ const v=analyze(target,[{...source,publicationDate:"2026-12-21"}],[deadline,closure]);
+ assert.equal(v.claims[1].normalizedDate,null);
+});
 test("DG-03 an ISO day cannot be truncated from a longer timestamp-like date",()=>{
  const text="Build with Codex results 2027-02-12-13";
  const v=analyze(target,[{...source,text}],[{...result,sourceQuote:text,rawDate:"2027-02-12"}]);
