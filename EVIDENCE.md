@@ -114,3 +114,16 @@ Final local checks passed with npm run lint (Biome and TypeScript), npm test (39
 | Result: commit or pull request link | [Inputs and regression test](https://github.com/Sidhu-985/deadlineguard/commit/2e44ced) and [demo UI](https://github.com/Sidhu-985/deadlineguard/commit/d0fca14). Local commits pending push. |
 
 The new test failed before the loader existed (39 passed, 1 failed). Both saved inputs now run through analyze at build time using the annotated claims without scoring extraction. Final npm run lint, npm test (40 passed) and npm run build passed. The browser showed separate PS5 dates. At 375 px both evidence controls revealed their exact quotes. Sample 01 alone showed zero conflicts and retained the missing deadline. No public deployment or hosted CI run.
+
+## Hand-labelling preparation
+
+| Field | Entry |
+|---|---|
+| Date and lifecycle stage | 21 December 2026 — Plan and Test |
+| Goal | Prepare development samples 02–12 for independent human labelling without supplying answers. |
+| Codex features used | Header-only metadata inspection, template creation, Node regression tests, schema reuse, Git and production build verification. |
+| Model and reasoning effort, and why | GPT-6 Codex session. The user's exact model selection, effort setting and reason were requested but remain unconfirmed. No model calls in the checker or tests. |
+| What Codex got wrong, and how it was caught | No label errors found. The initial checker test failed on the missing module before implementation. A separate assertion compared every answer field in all 11 new files with the blank template. |
+| Result: commit or pull request link | [7049082](https://github.com/Sidhu-985/deadlineguard/commit/7049082) adds templates, instructions, offline validation and tests. |
+
+npm run check-labels accepted sample 01 and warned “not labelled yet” for each of the 11 blank templates. Lint, all 44 tests and the production build passed. These checks do not score extraction or supply any labels.
