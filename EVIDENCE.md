@@ -122,7 +122,7 @@ The new test failed before the loader existed (39 passed, 1 failed). Both saved 
 | Date and lifecycle stage | 21 December 2026 — Plan and Test |
 | Goal | Prepare development samples 02–12 for independent human labelling without supplying answers. |
 | Codex features used | Header-only metadata inspection, template creation, Node regression tests, schema reuse, Git and production build verification. |
-| Model and reasoning effort, and why | GPT-6 Codex session. The user's exact model selection, effort setting and reason were requested but remain unconfirmed. No model calls in the checker or tests. |
+| Model and reasoning effort, and why | GPT-6.3 Astra, Light (as shown in the model picker). I chose Light because this session only involved creating empty templates from sample 01's structure and adding a simple label checker. Neither task required complex reasoning. No model calls in the checker or tests. |
 | What Codex got wrong, and how it was caught | No label errors found. The initial checker test failed on the missing module before implementation. A separate assertion compared every answer field in all 11 new files with the blank template. |
 | Result: commit or pull request link | [7049082](https://github.com/Sidhu-985/deadlineguard/commit/7049082) adds templates, instructions, offline validation and tests. |
 
