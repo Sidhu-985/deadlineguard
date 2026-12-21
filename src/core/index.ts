@@ -276,8 +276,19 @@ export function analyze(
     );
     otherContests.push({ contest, timeline, missing, supportingClaims });
   }
+  const summary=summarize(target,active);
+  const deadline=(c:Claim)=>c.contest===target && c.milestone==="submission" && c.dateRole==="deadline";
+  const pending=claims.some(c=>deadline(c) && quoteVerified.includes(c.id) &&
+    c.resolutionStatus==="unresolved" && supported({...c,verified:true},claims));
+  const conflict=summary.conflicts.some(group=>active.some(c=>deadline(c)&&group.includes(c.id)));
+  const status=(key:string)=>summary.missing.includes(key)?"missing":"available";
+  const fieldStatus={
+    submissionDeadline:conflict?"conflicting":pending?"unresolved":status("submissionDeadline"),
+    entryMethod:status("entryMethod"), eligibility:status("eligibility")
+  };
   return {
-    ...summarize(target, active),
+    ...summary,
+    fieldStatus,
     claims,
     quoteVerified,
     needsReview,

@@ -166,6 +166,20 @@ test("DG-03 invented and ambiguous dates fail grounding even with verified quote
  assert.deepEqual(v.quoteVerified,[result.id]);
  }
 });
+test("DG-08 distinguish missing, unresolved, available and conflicting deadlines",()=>{
+ const text="Build with Codex submission deadline tomorrow";
+ const v=analyze(target,[{...source,text}],[{...deadline,contest:target,sourceQuote:text,rawDate:"tomorrow",normalizedDate:null,resolutionStatus:"unresolved"}]);
+ assert.equal(v.fieldStatus.submissionDeadline,"unresolved");
+ assert.ok(v.needsReview.includes(deadline.id));
+ assert.equal(run().fieldStatus.submissionDeadline,"missing");
+ const ps=deadline.contest;
+ assert.equal(analyze(ps,sources,[deadline]).fieldStatus.submissionDeadline,"available");
+ const quote=deadline.sourceQuote.replace("19th","20th");
+ const other={...deadline,id:"later",sourceQuote:quote,rawDate:"20th December 2026 (Today)",normalizedDate:null};
+ const conflict=analyze(ps,[{...source,text:source.text+"\n"+quote}],[deadline,other]);
+ assert.equal(conflict.fieldStatus.submissionDeadline,"conflicting");
+ assert.equal(conflict.fieldStatus.eligibility,"missing");
+});
 test("DG-03 an ISO day cannot be truncated from a longer timestamp-like date",()=>{
  const text="Build with Codex results 2027-02-12-13";
  const v=analyze(target,[{...source,text}],[{...result,sourceQuote:text,rawDate:"2027-02-12"}]);
