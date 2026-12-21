@@ -203,15 +203,23 @@ export function analyze(
     )
     .map((c) => c.id);
   const retired = new Set<string>();
+  const byId = new Map(trusted.map(c=>[c.id,c]));
   for (const c of trusted) {
-    const prior = trusted.find((p) => p.id === c.supersedesId);
-    if (
-      prior &&
-      prior !== c &&
-      c.normalizedDate &&
-      groupKey(prior) === groupKey(c)
-    )
+    if (!c.supersedesId) continue;
+    const prior = byId.get(c.supersedesId);
+    const seen = new Set<string>();
+    let cursor: Claim | undefined = c;
+    while(cursor && !seen.has(cursor.id)){
+      seen.add(cursor.id);
+      cursor = cursor.supersedesId ? byId.get(cursor.supersedesId) : undefined;
+    }
+    // Accept only a direct "new date replaces old date" statement.
+    const parts = c.sourceQuote.split(/\s+replaces\s+/i);
+    if (!cursor && prior?.rawDate && prior.normalizedDate && c.rawDate && c.normalizedDate &&
+      groupKey(prior)===groupKey(c) && parts.length===2 &&
+      parts[0].endsWith(c.rawDate) && parts[1].replace(/[.!]$/, "")===prior.rawDate) {
       retired.add(prior.id);
+    } else needsReview.push(c.id);
   }
   const eligible = trusted.filter((c) => !retired.has(c.id));
   // Replay choices by date so duplicate evidence cannot reopen an old conflict.

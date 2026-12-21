@@ -95,12 +95,6 @@ test("duplicates retain evidence, rounds and roles stay distinct", () => {
   assert.equal(view.claims.length, 4);
   assert.deepEqual(view.conflicts, []);
 });
-test("only explicit same-group supersession retires history", () => {
-  const view = run([result, { ...extra.claim, supersedesId: result.id }]);
-  assert.deepEqual(view.timeline, ["s1"]);
-  assert.equal(view.claims.length, 2);
-  assert.deepEqual(view.conflicts, []);
-});
 test("unsupported, empty and wrong-source evidence cannot supply a deadline", () => {
   for (const change of [
     { sourceQuote: "invented" },
@@ -176,4 +170,21 @@ test("DG-03 an ISO day cannot be truncated from a longer timestamp-like date",()
  const text="Build with Codex results 2027-02-12-13";
  const v=analyze(target,[{...source,text}],[{...result,sourceQuote:text,rawDate:"2027-02-12"}]);
  assert.equal(v.claims[0].verified,false);
+});
+test("DG-04 explicit replacement cites both dates",()=>{
+ const text=extra.text+" replaces 12th February 2027";
+ const v=analyze(target,[source,{...extra,text}],[result,{...extra.claim,sourceQuote:text,supersedesId:result.id}]);
+ assert.deepEqual(v.timeline,["s1"]);
+ assert.equal(v.claims.length,2);
+});
+test("DG-04 unsupported replacement leaves both alternatives",()=>{
+ const v=run([result,{...extra.claim,supersedesId:result.id}]);
+ assert.deepEqual(v.conflicts,[[result.id,"s1"]]);
+ assert.ok(v.needsReview.includes("s1"));
+});
+test("DG-04 circular references and unknown predecessors require review",()=>{
+ const v=run([{...result,supersedesId:"s1"},{...extra.claim,supersedesId:result.id}]);
+ assert.deepEqual(v.needsReview,[result.id,"s1"]);
+ assert.equal(v.timeline.length,2);
+ assert.deepEqual(run([{...result,supersedesId:"unknown"}]).needsReview,[result.id]);
 });
