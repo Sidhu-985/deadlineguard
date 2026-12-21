@@ -1,0 +1,21 @@
+{
+  "source": {
+    "id": "08",
+    "file": "08-kaggle-competition-launch.txt",
+    "kind": "email from competition platform",
+    "receivedDate": "2026-12-18",
+    "receivedTime": "03:01",
+    "receivedZone": "IST",
+    "split": "development",
+    "synthetic": false
+  },
+  "targetContest": "",
+  "claims": [],
+  "timeline": [],
+  "conflicts": [],
+  "missing": [],
+  "needsReview": [],
+  "otherContests": [],
+  "notes": [],
+  "decisions": []
+}

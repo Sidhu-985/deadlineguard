@@ -1,0 +1,21 @@
+{
+  "source": {
+    "id": "02",
+    "file": "02-scaler-round2-live.txt",
+    "kind": "email from hackathon organiser",
+    "receivedDate": "2026-11-27",
+    "receivedTime": "13:45",
+    "receivedZone": "IST",
+    "split": "development",
+    "synthetic": false
+  },
+  "targetContest": "",
+  "claims": [],
+  "timeline": [],
+  "conflicts": [],
+  "missing": [],
+  "needsReview": [],
+  "otherContests": [],
+  "notes": [],
+  "decisions": []
+}

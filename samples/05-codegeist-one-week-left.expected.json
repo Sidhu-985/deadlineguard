@@ -1,0 +1,21 @@
+{
+  "source": {
+    "id": "05",
+    "file": "05-codegeist-one-week-left.txt",
+    "kind": "email from hackathon platform",
+    "receivedDate": "2026-12-15",
+    "receivedTime": "22:32",
+    "receivedZone": "IST",
+    "split": "development",
+    "synthetic": false
+  },
+  "targetContest": "",
+  "claims": [],
+  "timeline": [],
+  "conflicts": [],
+  "missing": [],
+  "needsReview": [],
+  "otherContests": [],
+  "notes": [],
+  "decisions": []
+}

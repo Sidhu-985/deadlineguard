@@ -279,7 +279,7 @@ const roles: Record<Claim["milestone"], readonly Claim["dateRole"][]> = {
   entryMethod: [null],
   eligibility: [null],
 };
-function validShape(c: Claim) {
+export function validShape(c: Claim) {
   const populated = (s: unknown) => typeof s === "string" && !!s.trim();
   if (
     !Object.hasOwn(roles, c.milestone) ||

@@ -1,0 +1,21 @@
+{
+  "source": {
+    "id": "09",
+    "file": "09-ghci-round1-instructions.txt",
+    "kind": "email from hackathon platform",
+    "receivedDate": "2026-12-11",
+    "receivedTime": "11:28",
+    "receivedZone": "IST",
+    "split": "development",
+    "synthetic": false
+  },
+  "targetContest": "",
+  "claims": [],
+  "timeline": [],
+  "conflicts": [],
+  "missing": [],
+  "needsReview": [],
+  "otherContests": [],
+  "notes": [],
+  "decisions": []
+}

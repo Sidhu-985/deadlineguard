@@ -1,0 +1,21 @@
+{
+  "source": {
+    "id": "04",
+    "file": "04-scaler-round2-extension.txt",
+    "kind": "email from hackathon organiser",
+    "receivedDate": "2026-12-01",
+    "receivedTime": "18:45",
+    "receivedZone": "IST",
+    "split": "development",
+    "synthetic": false
+  },
+  "targetContest": "",
+  "claims": [],
+  "timeline": [],
+  "conflicts": [],
+  "missing": [],
+  "needsReview": [],
+  "otherContests": [],
+  "notes": [],
+  "decisions": []
+}

@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
-    "test": "node --test tests/core.test.mjs",
-    "lint": "biome lint app src tests && next typegen && tsc --noEmit"
+    "test": "node --test tests/core.test.mjs tests/labels.test.mjs",
+    "check-labels": "node scripts/check-labels.mjs",
+    "lint": "biome lint app src tests scripts && next typegen && tsc --noEmit"
   },
   "dependencies": {
     "next": "^16.5.3",

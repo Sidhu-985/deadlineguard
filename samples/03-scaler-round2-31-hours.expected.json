@@ -1,0 +1,21 @@
+{
+  "source": {
+    "id": "03",
+    "file": "03-scaler-round2-31-hours.txt",
+    "kind": "email from hackathon organiser",
+    "receivedDate": "2026-11-29",
+    "receivedTime": "16:33",
+    "receivedZone": "IST",
+    "split": "development",
+    "synthetic": false
+  },
+  "targetContest": "",
+  "claims": [],
+  "timeline": [],
+  "conflicts": [],
+  "missing": [],
+  "needsReview": [],
+  "otherContests": [],
+  "notes": [],
+  "decisions": []
+}

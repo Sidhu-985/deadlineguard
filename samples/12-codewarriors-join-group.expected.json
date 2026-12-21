@@ -1,0 +1,21 @@
+{
+  "source": {
+    "id": "12",
+    "file": "12-codewarriors-join-group.txt",
+    "kind": "email from hackathon organiser",
+    "receivedDate": "2026-12-16",
+    "receivedTime": "16:19",
+    "receivedZone": "IST",
+    "split": "development",
+    "synthetic": false
+  },
+  "targetContest": "",
+  "claims": [],
+  "timeline": [],
+  "conflicts": [],
+  "missing": [],
+  "needsReview": [],
+  "otherContests": [],
+  "notes": [],
+  "decisions": []
+}

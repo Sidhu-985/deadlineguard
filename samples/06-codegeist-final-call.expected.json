@@ -1,0 +1,21 @@
+{
+  "source": {
+    "id": "06",
+    "file": "06-codegeist-final-call.txt",
+    "kind": "email from hackathon platform",
+    "receivedDate": "2026-12-20",
+    "receivedTime": "01:32",
+    "receivedZone": "IST",
+    "split": "development",
+    "synthetic": false
+  },
+  "targetContest": "",
+  "claims": [],
+  "timeline": [],
+  "conflicts": [],
+  "missing": [],
+  "needsReview": [],
+  "otherContests": [],
+  "notes": [],
+  "decisions": []
+}

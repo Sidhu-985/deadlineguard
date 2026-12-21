@@ -1,0 +1,21 @@
+{
+  "source": {
+    "id": "10",
+    "file": "10-unstop-deadline-extended.txt",
+    "kind": "email from opportunities platform",
+    "receivedDate": "2026-11-23",
+    "receivedTime": "15:36",
+    "receivedZone": "IST",
+    "split": "development",
+    "synthetic": false
+  },
+  "targetContest": "",
+  "claims": [],
+  "timeline": [],
+  "conflicts": [],
+  "missing": [],
+  "needsReview": [],
+  "otherContests": [],
+  "notes": [],
+  "decisions": []
+}

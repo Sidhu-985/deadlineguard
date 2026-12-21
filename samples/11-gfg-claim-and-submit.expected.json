@@ -1,0 +1,21 @@
+{
+  "source": {
+    "id": "11",
+    "file": "11-gfg-claim-and-submit.txt",
+    "kind": "email from workshop organiser",
+    "receivedDate": "2026-12-19",
+    "receivedTime": "22:07",
+    "receivedZone": "IST",
+    "split": "development",
+    "synthetic": false
+  },
+  "targetContest": "",
+  "claims": [],
+  "timeline": [],
+  "conflicts": [],
+  "missing": [],
+  "needsReview": [],
+  "otherContests": [],
+  "notes": [],
+  "decisions": []
+}
