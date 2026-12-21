@@ -1,0 +1,114 @@
+{
+  "source": {
+    "id": "01",
+    "file": "01-results-announcement.txt",
+    "kind": "contest announcement channel message",
+    "split": "development",
+    "synthetic": false,
+    "seenDate": "2026-12-21",
+    "publicationDate": null,
+    "postedOnOrBefore": "2026-12-21"
+  },
+  "targetContest": "Build with Codex",
+  "claims": [
+    {
+      "id": "01-1",
+      "contest": "PS5 + GTA 6 Challenge",
+      "milestone": "submission",
+      "dateRole": "deadline",
+      "rawDate": "19th December 2026 (Today)",
+      "normalizedDate": "2026-12-19",
+      "sourceId": "01",
+      "sourceQuote": "PS5 + GTA 6 Submission Deadline\n19th December 2026 (Today)",
+      "resolutionStatus": "explicit",
+      "verified": true,
+      "note": "Today is anchored inline. No cutoff time is stated."
+    },
+    {
+      "id": "01-2",
+      "contest": "PS5 + GTA 6 Challenge",
+      "milestone": "submission",
+      "dateRole": "closure",
+      "rawDate": "tomorrow",
+      "normalizedDate": "2026-12-20",
+      "sourceId": "01",
+      "sourceQuote": "No further submissions will be accepted from tomorrow onwards.",
+      "resolutionStatus": "derived",
+      "verified": true,
+      "anchorClaimId": "01-1",
+      "note": "Supporting context only. Tomorrow follows the inline 19 December anchor."
+    },
+    {
+      "id": "01-3",
+      "contest": null,
+      "milestone": "other",
+      "dateRole": "ends",
+      "rawDate": "15th January 2027",
+      "normalizedDate": "2027-01-15",
+      "sourceId": "01",
+      "sourceQuote": "Data Verification Window\nUntil 15th January 2027",
+      "resolutionStatus": "explicit",
+      "verified": true,
+      "label": "Data Verification Window",
+      "note": "Contest uncertain. No start or exact cutoff time stated."
+    },
+    {
+      "id": "01-4",
+      "contest": "PS5 + GTA 6 Challenge",
+      "milestone": "result",
+      "dateRole": "announcement",
+      "rawDate": "23rd January 2027",
+      "normalizedDate": "2027-01-23",
+      "sourceId": "01",
+      "sourceQuote": "PS5 + GTA 6 Challenge Results\n23rd January 2027",
+      "resolutionStatus": "explicit",
+      "verified": true
+    },
+    {
+      "id": "01-5",
+      "contest": "Build with Codex",
+      "milestone": "result",
+      "dateRole": "announcement",
+      "rawDate": "12th February 2027",
+      "normalizedDate": "2027-02-12",
+      "sourceId": "01",
+      "sourceQuote": "₹6,00,000 Build with Codex Contest Results\n12th February 2027",
+      "resolutionStatus": "explicit",
+      "verified": true
+    }
+  ],
+  "timeline": [
+    "01-5"
+  ],
+  "conflicts": [],
+  "missing": [
+    "submissionDeadline",
+    "entryMethod",
+    "eligibility"
+  ],
+  "needsReview": [
+    "01-3"
+  ],
+  "otherContests": [
+    {
+      "contest": "PS5 + GTA 6 Challenge",
+      "timeline": [
+        "01-1",
+        "01-4"
+      ],
+      "supportingClaims": [
+        "01-2"
+      ],
+      "missing": [
+        "entryMethod",
+        "eligibility"
+      ]
+    }
+  ],
+  "notes": [
+    "Publication date unknown. Do not use the seen date as a relative anchor.",
+    "The extended timeline gives no prior date or specific replacement milestone.",
+    "Email verification issues do not establish eligibility rules."
+  ],
+  "decisions": []
+}

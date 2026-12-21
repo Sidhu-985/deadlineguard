@@ -1,115 +1,89 @@
 # DeadlineGuard
 
-Solo entry for the GeeksforGeeks Build with Codex contest.
-Working deadline: 19 January 2027 (one month from the 19 December workshop; confirm with the organisers). Target submission: 17 January.
+Solo entry for the GeeksforGeeks Build with Codex contest. Internal submission target **17 January 2027**. The official deadline is unconfirmed. The earlier estimate of 19 January is a planning assumption only.
 
-## Spec
+## Problem and V1 journey
 
-### Problem
-Contest and hackathon details arrive in pieces: an email, a poster, a chat message, a web page. Dates get confused (a result date read as a deadline), and nobody tells you what is missing.
+Contest entrants receive scattered announcements that mix competitions, results and deadlines. They need to know which dates apply, what disagrees and what the supplied evidence still leaves unanswered.
 
-### User and journey
-A person entering an online contest:
+1. Create an event for one target contest and paste several text sources. Retain each original with a stable source ID and optional publication and observation dates.
+2. Show the target timeline, explicit entry instructions and eligibility rules. Separate other contests and uncertain associations from the target.
+3. Open any claim to see its quote in the original source. Show unresolved dates and missing information.
+4. Compare conflicting evidence side by side. Choose a claim, supply a correction, confirm a date or leave it unresolved. Save decisions locally and retain the originals.
+5. Offer a clearly labelled saved demo without a model call. Run saved extractions through the same checks and UI as live data.
 
-1. Creates an event and adds sources: pasted text or an image.
-2. Gets one timeline plus a list of requirements and eligibility rules.
-3. Clicks any item to see the exact source text behind it.
-4. Sees conflicts and gaps, then corrects or confirms items.
-5. Exports confirmed dates to a calendar file (.ics).
+## Claim contract
 
-### Version 1 features
+One immutable claim per assertion. Use ISO YYYY-MM-DD for calendar dates. Preserve explicit times and zones separately when stated. Never invent a cutoff.
 
-| Feature | Done when |
+| Field | Meaning |
 |---|---|
-| Add text or image | Both produce items in the same format |
-| Typed dates | Each date is labelled: registration, event, submission, result or other |
-| Source evidence | Every item shows a quote from its source; items without one are marked unverified |
-| Conflicts | Two different dates for the same thing are shown side by side, never silently merged |
-| Gaps | A missing submission deadline, entry method or eligibility rule is listed as missing |
-| Relative dates | "Today" or "one month from your workshop" is resolved only when the reference date is known; otherwise the app asks |
-| Calendar export | Confirmed dates import correctly in IST |
-| Page recheck | A daily job rechecks saved public pages and records what changed |
+| id | Stable claim ID within the event |
+| contest | Contest name mapped to the event or another contest, null if uncertain |
+| milestone | registration, event, submission, result, other, entryMethod or eligibility |
+| dateRole | opens, closes, starts, ends, deadline, announcement, closure or null for non-date assertions |
+| rawDate | Exact date expression or null for non-date claims |
+| normalizedDate | ISO date or null if unresolved or inapplicable |
+| sourceId | ID of the original source |
+| sourceQuote | Verbatim supporting passage including relevant context |
+| resolutionStatus | explicit, derived or unresolved, independent of user confirmation |
+| verified | Whether the quote matches the source, independent of semantic correctness |
 
-### Not in version 1
-Gmail or WhatsApp access, user accounts, mobile app, browser extension, team features, automatic form submission.
+Use value for non-date assertions, label for other milestones, round when specified and anchorClaimId for a derived date supported by another claim. Store decisions separately with affected claim IDs, action, chosen claim or user value and timestamp. Apply decisions to the current view without rewriting extraction history. Label user-supplied values separately from source evidence.
 
-### Design
-- **App:** Next.js and TypeScript, deployed to a public URL.
-- **Extraction:** a model returns structured items: type, value, source quote, source ID.
-- **Checks in plain code:** quote matching, date parsing, conflicts and gaps. These must be testable without a model.
-- **Image sources:** transcribe first, show the transcript, then extract from it. Quotes are checked against the transcript, so the user can spot misreadings.
-- **Storage:** browser storage for user events. The daily recheck runs on a small public list of contest pages kept in the repo.
-- **Safety:** source text is untrusted data, never instructions. API keys stay on the server. Add rate limits, a spending cap and upload size limits. Fetch only listed pages, not arbitrary URLs.
-- **Demo mode:** a saved sample works without calling a model, so judges can always try it.
+## Deterministic rules
 
-### Success measures
-Test on 20 announcements, labelled by hand before extraction is built. Use 12 for development and hold back 8 for the final score.
+- Match quotes against the identified source, allowing only CRLF to LF normalization. Preserve original text. Mark unmatched items unverified and exclude them from trusted findings. A match alone does not validate meaning.
+- Resolve relative expressions only from an unambiguous local anchor, known publication date or user-provided reference. Record the basis. Otherwise ask. Never substitute observation or upload time. Treat a next-day closure as supporting context for the deadline.
+- Group active verified dates by contest, milestone (including the specific label for other), round and date role. Route ambiguous associations to review. Combine identical values visually while retaining every claim. Two or more distinct comparable dates in one group form one conflict. Show every alternative. Never choose by recency. Preserve explicitly superseded dates as history when a replacement is unambiguous. A generic mention of an extension is insufficient.
+- Check submission deadline, entry method and eligibility across all supplied sources for the target only. For each absent item show "Not found in supplied sources". A conflicting or unresolved item needs review. A result, verification date or another contest's deadline cannot fill a submission gap. Distinguish user-provided answers from information found in sources.
+- Regression demo uses development sample 01 plus a labelled synthetic source giving Build with Codex results on 14 February 2027. Expect one result conflict with 12 February and a missing submission deadline even after choosing a result. Sample 01 alone has zero conflicts.
 
-| Measure | Target |
+## Scope and architecture
+
+Next.js and TypeScript on a public URL. Keep events in browser storage. Extract structured claims via a server-side model. Implement quote checking, date parsing, grouping, conflicts and gaps in plain code testable offline. Treat sources as untrusted data, never instructions. Keep keys server-side, limit request size and rate, enforce a spending cap and avoid logging source content. Disclose model processing.
+
+No daily page recheck, Gmail or WhatsApp access, accounts, mobile app, extension, team features or automatic submission in V1.
+
+Image upload and calendar export are optional only if the deployed text journey passes regression tests and works end to end by 2 January 2027. Otherwise defer both. For images, limit upload size, show a correctable transcript before extraction and check quotes against it. Export only confirmed dates to .ics, test IST import and preserve date-only values as all-day events.
+
+## Evaluation and release
+
+Hand-label 20 announcements before building extraction. Freeze the annotation guide and split 12 development / 8 held back. Sample 01 is development only. Label synthetic data explicitly and report planted cases separately. Use multi-source event fixtures for conflicts. Keep related variants in the same split.
+
+| Measure | Target and scoring |
 |---|---|
-| Correct date and type | 90% or more |
-| Shown items with a matching source quote | 100%, excluding items marked unverified |
-| Result dates mislabelled as submission deadlines | 0 |
-| Planted conflicts and gaps found | 90% or more |
+| Date precision and recall | Both at least 90%. Match predictions one-to-one to labelled occurrences by source, contest, milestone, round, role and normalized date. Score resolved dates, report unresolved cases separately. |
+| Evidence | 100% of verified displayed claims match their source. Also report unverified claims / all extracted claims. |
+| Results mistaken for deadlines | Zero. Report count over all labelled result dates and add a regression for each failure. |
+| Conflicts and gaps | At least 90% recall separately for each. Match conflicts by event, group and alternatives, gaps by event and missing field. Report false positives and precision for each. |
 
-These are targets, not results. Publish the real numbers, including failures.
+Precision is correct predictions divided by all predictions. Recall is correct predictions divided by all expected items. Publish counts, denominators, failures and percentages. Mark empty denominators untested. Targets are not results. Capture held-back predictions once after freeze, then score saved outputs offline. Never tune on held-back cases.
 
-### Main risks
+Block release for wrong-contest deadlines, invented dates, silently resolved conflicts, private data exposure or a broken core demo.
 
-| Risk | Response |
-|---|---|
-| Looks like another summariser | Open the demo with a conflict and a missing deadline |
-| Poster text is misread | Show the transcript and let the user correct it |
-| The live app needs a paid model API | Set a budget in week 1; do not assume Codex usage covers it |
-| Private data in a public repo | Remove names, emails, phone numbers and private links from samples |
-| Scope grows | Cut in this order: page recheck interface, calendar export, visual polish |
+## Schedule
 
-## Four-week plan
+### 21–26 December 2026 — Understand and plan
+- Confirm submission deadline, prize eligibility, Evidence Pack format, permitted AI planning assistance and automation expectations with organisers.
+- Set up the public repo after privacy checks. Commit from day one and update EVIDENCE.md after each session. Record the design review and decisions.
+- Label and split samples, write rule tests first, then demonstrate correct sample 01 findings from saved data.
+- Deploy the shell, run offline tests on every push, set up Codex review on pull requests and record a review. Choose a model and enforce a budget.
 
-### Before starting
-- [ ] Ask the organisers: exact deadline, eligibility for the prize, Evidence Pack format, and whether planning help from other AI tools is allowed.
-- [ ] Create a new public repo. Commit from day one.
-- [ ] Start `EVIDENCE.md` and update it after every session.
+### 27 December–2 January — Build
+- Connect live text extraction, validation, multiple sources, evidence and review decisions. Deploy the conflict demo and automate evaluation reports from saved fixtures.
+- Exit when the full text journey works live and offline demo checks pass. Apply the stretch-goal gate.
 
-### Week 1: 20-26 December (Understand, Plan)
-- [ ] Collect 20 announcements, remove personal data and label the answers.
-- [ ] Ask Codex to challenge this spec, and record what changes.
-- [ ] Write `AGENTS.md`: commands, structure, testing rules, privacy rules.
-- [ ] Deploy an empty app, and run tests on every push.
-- [ ] Choose the model API and set a spending cap.
+### 3–9 January 2027 — Test and review
+- Evaluate development cases, fix errors, verify persistence and test two unaided users. Test empty, oversized, ambiguous and instruction-bearing inputs.
+- Run Codex code and security reviews and record findings and fixes. Finish any gated extras and their tests. Freeze features on 9 January with no release blockers.
 
-**Exit:** labelled samples, a revised plan and a live URL.
+### 10–16 January — Document, verify and ship
+- Run held-back evaluation once and publish results. Verify push tests, fixture reports and Codex PR review evidence.
+- Finish README, limitations and Evidence Pack. Test a fresh clone and inspect repo history for secrets and personal data. Rehearse submission.
 
-### Week 2: 27 December - 2 January (Build)
-- [ ] Text to structured items, with quote checking.
-- [ ] Timeline with source view.
-- [ ] Conflict and gap rules, with tests written first.
-- [ ] Image upload and transcript.
-
-**Exit:** one text sample and one poster work from start to finish on the live URL.
-
-### Week 3: 3-9 January (Test, Review)
-- [ ] Run the 12 development samples and fix the biggest error types.
-- [ ] Add correction, confirmation and calendar export.
-- [ ] Test bad input: blurry image, no dates, instructions hidden in the text, oversized file.
-- [ ] Ask Codex for a code review and a security review. Record each finding and its fix.
-- [ ] Ask two people to use it without help.
-
-**Exit:** no known serious bugs. Features are frozen on 9 January.
-
-### Week 4: 10-16 January (Document, Ship, Automate)
-- [ ] Add the daily page recheck.
-- [ ] Run the 8 held-back samples once and publish the result.
-- [ ] Write the README: problem, demo, setup, results, limits.
-- [ ] Follow the README from a fresh clone.
-- [ ] Check the repo history for secrets and private data.
-- [ ] Finish the Evidence Pack.
-
-**Exit:** everything is ready to submit.
-
-### Submission: 17 January
-- [ ] Open the repo and live URL in a signed-out browser.
-- [ ] Submit and save the confirmation. 18-19 January are spare days only.
+### 17 January — Internal submission target
+Check repo and live demo signed out. Submit and save confirmation. Adjust the schedule if the organisers confirm a different deadline.
 
 ## Evidence log
 Copy this for each Codex session:
