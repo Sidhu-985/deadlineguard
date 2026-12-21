@@ -188,3 +188,6 @@ test("DG-04 circular references and unknown predecessors require review",()=>{
  assert.equal(v.timeline.length,2);
  assert.deepEqual(run([{...result,supersedesId:"unknown"}]).needsReview,[result.id]);
 });
+test("DG-07 duplicate or blank claim IDs are rejected",()=>{
+ for(const id of [result.id," ",""]) assert.throws(()=>run([result,{...extra.claim,id}]),/claim ID/);
+});

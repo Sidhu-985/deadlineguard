@@ -195,6 +195,12 @@ export function analyze(
   input: readonly Claim[],
   decisions: readonly Decision[] = [],
 ) {
+  const ids = new Set<string>();
+  for (const c of input) {
+    if (typeof c?.id !== "string" || !c.id.trim() || ids.has(c.id))
+      throw new TypeError("Expected a unique, non-empty claim ID");
+    ids.add(c.id);
+  }
   const {claims,quoteVerified} = prepare(input, sources);
   const trusted = claims.filter((c) => supported(c, claims));
   const needsReview = claims
