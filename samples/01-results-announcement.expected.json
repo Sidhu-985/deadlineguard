@@ -92,6 +92,7 @@
   "otherContests": [
     {
       "contest": "PS5 + GTA 6 Challenge",
+      "conflicts": [],
       "timeline": [
         "01-1",
         "01-4"

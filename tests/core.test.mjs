@@ -382,3 +382,20 @@ test("DG-12 variants share deadline evidence and anchors", () => {
   assert.equal(v.fieldStatus.submissionDeadline, "available");
   assert.deepEqual(v.supportingClaims, [closure.id]);
 });
+
+test("DG-13 other contest conflicts stay visible and separate from the target", () => {
+  const text = "SYNTHETIC PS5 + GTA 6 Submission Deadline 21 December 2026";
+  const later = {
+    ...deadline,
+    id: "later",
+    sourceId: extra.id,
+    sourceQuote: text,
+    rawDate: "21 December 2026",
+    normalizedDate: null,
+    contest: deadline.contest.toUpperCase(),
+  };
+  const v = analyze(target, [source, { ...extra, text }], [...claims, later]);
+  assert.deepEqual(v.conflicts, []);
+  assert.equal(v.otherContests.length, 1);
+  assert.deepEqual(v.otherContests[0].conflicts, [[deadline.id, later.id]]);
+});

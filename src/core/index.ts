@@ -401,11 +401,7 @@ export function analyze(
   for (const { contest: name } of active) {
     if (!name || seen.has(contestKey(name))) continue;
     seen.add(contestKey(name));
-    const { contest, timeline, missing, supportingClaims } = summarize(
-      name,
-      active,
-    );
-    otherContests.push({ contest, timeline, missing, supportingClaims });
+    otherContests.push(summarize(name, active));
   }
   const summary = summarize(target, active);
   const deadline = (c: Claim) =>
