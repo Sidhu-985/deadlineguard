@@ -88,3 +88,16 @@ quoteVerified lists literal source matches. Claim verification additionally chec
 Source IDs must be unique and nonblank. Contest comparisons ignore case and extra whitespace while preserving original labels. Every contest summary includes conflicts. The sample 01 PS5 summary now explicitly expects an empty conflict list. Ordinal checks include the 11th–13th exceptions. Invalid dates, leap days and year rollover passed before the suffix fix.
 
 Final local checks passed with npm run lint (Biome and TypeScript), npm test (39 passed, zero failed) and npm run build. Hosted CI was not run.
+
+## Saved demo page
+
+| Field | Entry |
+|---|---|
+| Date and lifecycle stage | 21 December 2026 — Build, Test and Document |
+| Goal | Demonstrate a conflicting result date and missing submission deadline without a model or API key. |
+| Codex features used | Repository inspection, test-first editing, Next.js production build, browser interaction and responsive viewport checks, local Git commits. |
+| Model and reasoning effort, and why | GPT-6 Codex with inherited settings for a bounded demo using existing rules. Exact effort unavailable. |
+| What Codex got wrong, and how it was caught | Biome flagged the source toggle group. Replaced the generic element with a native fieldset and reran lint. The sandboxed preview timed out. A local loopback production preview succeeded. |
+| Result: commit or pull request link | [Inputs and regression test](https://github.com/Sidhu-985/deadlineguard/commit/2e44ced) and [demo UI](https://github.com/Sidhu-985/deadlineguard/commit/d0fca14). Local commits pending push. |
+
+The new test failed before the loader existed (39 passed, 1 failed). Both saved inputs now run through analyze at build time using the annotated claims without scoring extraction. Final npm run lint, npm test (40 passed) and npm run build passed. The browser showed separate PS5 dates. At 375 px both evidence controls revealed their exact quotes. Sample 01 alone showed zero conflicts and retained the missing deadline. No public deployment or hosted CI run.
