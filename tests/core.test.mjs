@@ -453,3 +453,33 @@ test("DG-14 accept valid ordinals and check calendar boundaries", () => {
     "2028-02-29",
   );
 });
+
+test("saved demo inputs produce both target views and separate PS5 evidence", async () => {
+  const { demoInputs } = await import("../src/demo.ts");
+  for (const includeSynthetic of [true, false]) {
+    const data = demoInputs(includeSynthetic);
+    assert.equal(data.target, "Build with Codex");
+    assert.deepEqual(
+      data.sources.map((s) => s.id),
+      includeSynthetic ? ["01", "SYNTHETIC"] : ["01"],
+    );
+    const view = analyze(data.target, data.sources, data.claims);
+    assert.equal(view.fieldStatus.submissionDeadline, "missing");
+    assert.deepEqual(
+      view.conflicts,
+      includeSynthetic ? [[result.id, "s1"]] : [],
+    );
+    const dates = (ids) =>
+      ids.map((id) => view.claims.find((c) => c.id === id).normalizedDate);
+    assert.deepEqual(
+      dates(view.timeline),
+      includeSynthetic ? ["2027-02-12", "2027-02-14"] : ["2027-02-12"],
+    );
+    assert.equal(view.otherContests[0].contest, deadline.contest);
+    assert.deepEqual(dates(view.otherContests[0].timeline), [
+      "2026-12-19",
+      "2027-01-23",
+    ]);
+    assert.ok(view.claims.every((c) => view.quoteVerified.includes(c.id)));
+  }
+});
