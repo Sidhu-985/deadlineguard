@@ -58,7 +58,7 @@ The initial DG-03 partial change added five failing tests to the original 12 and
 
 quoteVerified lists literal source matches. Claim verification additionally checks date grounding. Semantic checks determine admission to the active view. Decisions remain separate. These tests cover saved fixtures only. English wording checks are heuristic. Automatic replacement requires direct “new date replaces old date” evidence. Time comparison supports quoted 24-hour HH:MM with UTC or Indian IST.
 
-## Known issues
+## Previously deferred findings (resolved below)
 
 | Finding | Severity | Deferred behaviour |
 |---|---|---|
@@ -66,3 +66,25 @@ quoteVerified lists literal source matches. Claim verification additionally chec
 | DG-12 | Medium | Contest name variants can split groups. |
 | DG-13 | Medium | Other-contest summaries omit conflict lists. |
 | DG-14 | Medium | Malformed ordinal suffixes can pass parsing. Calendar boundaries need further tests. |
+
+## Medium findings follow-up
+
+| Field | Entry |
+|---|---|
+| Date and lifecycle stage | 21 December 2026 — Build and Test |
+| Goal | Resolve the remaining four review findings in order, starting with 33 passing tests. |
+| Codex features used | Repository inspection, Node regression tests, patch editing, local Git commits, lint and production build. |
+| Model and reasoning effort, and why | GPT-6 Codex with inherited settings for focused offline fixes. Exact effort unavailable. No model calls in tests. |
+| What Codex got wrong, and how it was caught | Regression tests exposed duplicate source acceptance, split contest groups, omitted conflicts and invalid ordinals. The initial DG-14 patch assumed a different expression for day padding. Patch validation caught it before any edits. |
+| Result: commit or pull request link | [Four local fixes](https://github.com/Sidhu-985/deadlineguard/compare/6b1411c...afb09b4). Link available after push. |
+
+| Finding | Regression run (passed / failed) | Full suite after fix | Commit |
+|---|---|---|---|
+| DG-11 | 33 / 1 | 34 passed | ddf86f8 |
+| DG-12 | 34 / 2 | 36 passed | e0ff6b2 |
+| DG-13 | 36 / 1 | 37 passed | 9ebb1dc |
+| DG-14 | 38 / 1 | 39 passed | afb09b4 |
+
+Source IDs must be unique and nonblank. Contest comparisons ignore case and extra whitespace while preserving original labels. Every contest summary includes conflicts. The sample 01 PS5 summary now explicitly expects an empty conflict list. Ordinal checks include the 11th–13th exceptions. Invalid dates, leap days and year rollover passed before the suffix fix.
+
+Final local checks passed with npm run lint (Biome and TypeScript), npm test (39 passed, zero failed) and npm run build. Hosted CI was not run.
