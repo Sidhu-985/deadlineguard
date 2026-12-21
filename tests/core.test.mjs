@@ -145,111 +145,210 @@ test("instructions in sources are inert, non-date evidence fills only its fields
     "submissionDeadline",
   ]);
 });
-test("DG-01 PS5 evidence cannot supply the target deadline",()=>{
- const v=run([{...deadline,contest:target}]);
- assert.ok(v.missing.includes("submissionDeadline"));
- assert.deepEqual(v.timeline,[]);
- assert.deepEqual(v.needsReview,[deadline.id]);
- assert.equal(v.claims[0].verified,true);
+test("DG-01 PS5 evidence cannot supply the target deadline", () => {
+  const v = run([{ ...deadline, contest: target }]);
+  assert.ok(v.missing.includes("submissionDeadline"));
+  assert.deepEqual(v.timeline, []);
+  assert.deepEqual(v.needsReview, [deadline.id]);
+  assert.equal(v.claims[0].verified, true);
 });
-test("DG-02 result evidence cannot establish a deadline",()=>{
- const v=run([{...result,milestone:"submission",dateRole:"deadline"}]);
- assert.ok(v.missing.includes("submissionDeadline"));
- assert.deepEqual(v.needsReview,[result.id]);
+test("DG-02 result evidence cannot establish a deadline", () => {
+  const v = run([{ ...result, milestone: "submission", dateRole: "deadline" }]);
+  assert.ok(v.missing.includes("submissionDeadline"));
+  assert.deepEqual(v.needsReview, [result.id]);
 });
-test("DG-03 invented and ambiguous dates fail grounding even with verified quotes",()=>{
- for (const rawDate of ["1st October 2028","03/04/2027"]){
- const text=rawDate.includes("/")?"Build with Codex results "+rawDate:result.sourceQuote;
- const v=analyze(target,[{...source,text}],[{...result,sourceQuote:text,rawDate,normalizedDate:"2028-10-01"}]);
- assert.equal(v.claims[0].verified,false);
- assert.deepEqual(v.timeline,[]);
- assert.deepEqual(v.quoteVerified,[result.id]);
- }
+test("DG-03 invented and ambiguous dates fail grounding even with verified quotes", () => {
+  for (const rawDate of ["1st October 2028", "03/04/2027"]) {
+    const text = rawDate.includes("/")
+      ? `Build with Codex results ${rawDate}`
+      : result.sourceQuote;
+    const v = analyze(
+      target,
+      [{ ...source, text }],
+      [{ ...result, sourceQuote: text, rawDate, normalizedDate: "2028-10-01" }],
+    );
+    assert.equal(v.claims[0].verified, false);
+    assert.deepEqual(v.timeline, []);
+    assert.deepEqual(v.quoteVerified, [result.id]);
+  }
 });
-function cutoffs(time,zone,decisions=[]){
- const items=[["17:00","IST"],[time,zone]].map(([time,zone],i)=>({
- ...deadline,id:String(i),rawDate:"19 December 2026",time,zone,
- sourceQuote:["PS5 + GTA 6 Submission Deadline 19 December 2026",time,zone].filter(Boolean).join(" ")
- }));
- return analyze(deadline.contest,[{...source,text:items.map(c=>c.sourceQuote).join("\n")}],items,decisions);
+function cutoffs(time, zone, decisions = []) {
+  const items = [
+    ["17:00", "IST"],
+    [time, zone],
+  ].map(([time, zone], i) => ({
+    ...deadline,
+    id: String(i),
+    rawDate: "19 December 2026",
+    time,
+    zone,
+    sourceQuote: [
+      "PS5 + GTA 6 Submission Deadline 19 December 2026",
+      time,
+      zone,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  }));
+  return analyze(
+    deadline.contest,
+    [{ ...source, text: items.map((c) => c.sourceQuote).join("\n") }],
+    items,
+    decisions,
+  );
 }
-test("DG-09 different same-day cutoff times conflict and choices persist",()=>{
- const v=cutoffs("23:59","IST");
- assert.deepEqual(v.conflicts,[["0","1"]]);
- const choice={action:"choose",claimIds:["0","1"],chosenId:"1",timestamp:"2026-12-21T12:00:00Z"};
- assert.deepEqual(cutoffs("23:59","IST",[choice]).timeline,["1"]);
+test("DG-09 different same-day cutoff times conflict and choices persist", () => {
+  const v = cutoffs("23:59", "IST");
+  assert.deepEqual(v.conflicts, [["0", "1"]]);
+  const choice = {
+    action: "choose",
+    claimIds: ["0", "1"],
+    chosenId: "1",
+    timestamp: "2026-12-21T12:00:00Z",
+  };
+  assert.deepEqual(cutoffs("23:59", "IST", [choice]).timeline, ["1"]);
 });
-test("DG-09 equivalent UTC and IST instants combine",()=>{
- assert.equal(cutoffs("11:30","UTC").timeline.length,1);
+test("DG-09 equivalent UTC and IST instants combine", () => {
+  assert.equal(cutoffs("11:30", "UTC").timeline.length, 1);
 });
-test("DG-09 date-only and ambiguous zones cannot silently merge with timed cutoffs",()=>{
- for(const v of [cutoffs(undefined,undefined),cutoffs("17:00","CST")]){
- assert.ok(v.needsReview.includes("1"));
- }
+test("DG-09 date-only and ambiguous zones cannot silently merge with timed cutoffs", () => {
+  for (const v of [cutoffs(undefined, undefined), cutoffs("17:00", "CST")]) {
+    assert.ok(v.needsReview.includes("1"));
+  }
 });
-test("DG-08 distinguish missing, unresolved, available and conflicting deadlines",()=>{
- const text="Build with Codex submission deadline tomorrow";
- const v=analyze(target,[{...source,text}],[{...deadline,contest:target,sourceQuote:text,rawDate:"tomorrow",normalizedDate:null,resolutionStatus:"unresolved"}]);
- assert.equal(v.fieldStatus.submissionDeadline,"unresolved");
- assert.ok(v.needsReview.includes(deadline.id));
- assert.equal(run().fieldStatus.submissionDeadline,"missing");
- const ps=deadline.contest;
- assert.equal(analyze(ps,sources,[deadline]).fieldStatus.submissionDeadline,"available");
- const quote=deadline.sourceQuote.replace("19th","20th");
- const other={...deadline,id:"later",sourceQuote:quote,rawDate:"20th December 2026 (Today)",normalizedDate:null};
- const conflict=analyze(ps,[{...source,text:source.text+"\n"+quote}],[deadline,other]);
- assert.equal(conflict.fieldStatus.submissionDeadline,"conflicting");
- assert.equal(conflict.fieldStatus.eligibility,"missing");
+test("DG-08 distinguish missing, unresolved, available and conflicting deadlines", () => {
+  const text = "Build with Codex submission deadline tomorrow";
+  const v = analyze(
+    target,
+    [{ ...source, text }],
+    [
+      {
+        ...deadline,
+        contest: target,
+        sourceQuote: text,
+        rawDate: "tomorrow",
+        normalizedDate: null,
+        resolutionStatus: "unresolved",
+      },
+    ],
+  );
+  assert.equal(v.fieldStatus.submissionDeadline, "unresolved");
+  assert.ok(v.needsReview.includes(deadline.id));
+  assert.equal(run().fieldStatus.submissionDeadline, "missing");
+  const ps = deadline.contest;
+  assert.equal(
+    analyze(ps, sources, [deadline]).fieldStatus.submissionDeadline,
+    "available",
+  );
+  const quote = deadline.sourceQuote.replace("19th", "20th");
+  const other = {
+    ...deadline,
+    id: "later",
+    sourceQuote: quote,
+    rawDate: "20th December 2026 (Today)",
+    normalizedDate: null,
+  };
+  const conflict = analyze(
+    ps,
+    [{ ...source, text: `${source.text}\n${quote}` }],
+    [deadline, other],
+  );
+  assert.equal(conflict.fieldStatus.submissionDeadline, "conflicting");
+  assert.equal(conflict.fieldStatus.eligibility, "missing");
 });
-test("DG-05 a result cannot anchor a submission closure",()=>{
- const v=run([claims[3],{...closure,anchorClaimId:"01-4"}]);
- assert.equal(v.claims[1].normalizedDate,null);
- assert.equal(v.claims[1].resolutionStatus,"unresolved");
- assert.ok(v.needsReview.includes(closure.id));
+test("DG-05 a result cannot anchor a submission closure", () => {
+  const v = run([claims[3], { ...closure, anchorClaimId: "01-4" }]);
+  assert.equal(v.claims[1].normalizedDate, null);
+  assert.equal(v.claims[1].resolutionStatus, "unresolved");
+  assert.ok(v.needsReview.includes(closure.id));
 });
-test("DG-05 reject an unrelated anchor even when the cached day agrees",()=>{
- const v=run([claims[3],{...closure,anchorClaimId:"01-4",normalizedDate:"2027-01-24"}]);
- assert.equal(v.claims[1].verified,false);
+test("DG-05 reject an unrelated anchor even when the cached day agrees", () => {
+  const v = run([
+    claims[3],
+    { ...closure, anchorClaimId: "01-4", normalizedDate: "2027-01-24" },
+  ]);
+  assert.equal(v.claims[1].verified, false);
 });
-test("DG-05 contradictory publication date needs review",()=>{
- const v=analyze(target,[{...source,publicationDate:"2026-12-21"}],[deadline,closure]);
- assert.equal(v.claims[1].normalizedDate,null);
+test("DG-05 contradictory publication date needs review", () => {
+  const v = analyze(
+    target,
+    [{ ...source, publicationDate: "2026-12-21" }],
+    [deadline, closure],
+  );
+  assert.equal(v.claims[1].normalizedDate, null);
 });
-test("DG-06 result evidence cannot supply invented eligibility or entry methods",()=>{
- for(const [milestone,value] of [["eligibility","Everyone is eligible"],["entryMethod","Apply through the official portal"],["eligibility",result.sourceQuote]]){
- const v=run([{...result,milestone,value,rawDate:null,normalizedDate:null,dateRole:null}]);
- assert.ok(v.missing.includes(milestone));
- assert.deepEqual(v.needsReview,[result.id]);
- assert.deepEqual(v.quoteVerified,[result.id]);
- }
+test("DG-06 result evidence cannot supply invented eligibility or entry methods", () => {
+  for (const [milestone, value] of [
+    ["eligibility", "Everyone is eligible"],
+    ["entryMethod", "Apply through the official portal"],
+    ["eligibility", result.sourceQuote],
+  ]) {
+    const v = run([
+      {
+        ...result,
+        milestone,
+        value,
+        rawDate: null,
+        normalizedDate: null,
+        dateRole: null,
+      },
+    ]);
+    assert.ok(v.missing.includes(milestone));
+    assert.deepEqual(v.needsReview, [result.id]);
+    assert.deepEqual(v.quoteVerified, [result.id]);
+  }
 });
-test("DG-03 an ISO day cannot be truncated from a longer timestamp-like date",()=>{
- const text="Build with Codex results 2027-02-12-13";
- const v=analyze(target,[{...source,text}],[{...result,sourceQuote:text,rawDate:"2027-02-12"}]);
- assert.equal(v.claims[0].verified,false);
+test("DG-03 an ISO day cannot be truncated from a longer timestamp-like date", () => {
+  const text = "Build with Codex results 2027-02-12-13";
+  const v = analyze(
+    target,
+    [{ ...source, text }],
+    [{ ...result, sourceQuote: text, rawDate: "2027-02-12" }],
+  );
+  assert.equal(v.claims[0].verified, false);
 });
-test("DG-04 explicit replacement cites both dates",()=>{
- const text=extra.text+" replaces 12th February 2027";
- const v=analyze(target,[source,{...extra,text}],[result,{...extra.claim,sourceQuote:text,supersedesId:result.id}]);
- assert.deepEqual(v.timeline,["s1"]);
- assert.equal(v.claims.length,2);
+test("DG-04 explicit replacement cites both dates", () => {
+  const text = `${extra.text} replaces 12th February 2027`;
+  const v = analyze(
+    target,
+    [source, { ...extra, text }],
+    [result, { ...extra.claim, sourceQuote: text, supersedesId: result.id }],
+  );
+  assert.deepEqual(v.timeline, ["s1"]);
+  assert.equal(v.claims.length, 2);
 });
-test("DG-04 unsupported replacement leaves both alternatives",()=>{
- const v=run([result,{...extra.claim,supersedesId:result.id}]);
- assert.deepEqual(v.conflicts,[[result.id,"s1"]]);
- assert.ok(v.needsReview.includes("s1"));
+test("DG-04 unsupported replacement leaves both alternatives", () => {
+  const v = run([result, { ...extra.claim, supersedesId: result.id }]);
+  assert.deepEqual(v.conflicts, [[result.id, "s1"]]);
+  assert.ok(v.needsReview.includes("s1"));
 });
-test("DG-04 circular references and unknown predecessors require review",()=>{
- const v=run([{...result,supersedesId:"s1"},{...extra.claim,supersedesId:result.id}]);
- assert.deepEqual(v.needsReview,[result.id,"s1"]);
- assert.equal(v.timeline.length,2);
- assert.deepEqual(run([{...result,supersedesId:"unknown"}]).needsReview,[result.id]);
+test("DG-04 circular references and unknown predecessors require review", () => {
+  const v = run([
+    { ...result, supersedesId: "s1" },
+    { ...extra.claim, supersedesId: result.id },
+  ]);
+  assert.deepEqual(v.needsReview, [result.id, "s1"]);
+  assert.equal(v.timeline.length, 2);
+  assert.deepEqual(run([{ ...result, supersedesId: "unknown" }]).needsReview, [
+    result.id,
+  ]);
 });
-test("DG-07 duplicate or blank claim IDs are rejected",()=>{
- for(const id of [result.id," ",""]) assert.throws(()=>run([result,{...extra.claim,id}]),/claim ID/);
+test("DG-07 duplicate or blank claim IDs are rejected", () => {
+  for (const id of [result.id, " ", ""])
+    assert.throws(() => run([result, { ...extra.claim, id }]), /claim ID/);
 });
-test("DG-10 malformed structured claims are rejected at runtime",()=>{
- for(const change of [{rawDate:null},{milestone:"eligibility",dateRole:"deadline"},{milestone:"submission",dateRole:null},{dateRole:"deadline"},{milestone:"unknown"},{sourceQuote:undefined},{resolutionStatus:"guess"},{contest:"  "},{time:123}]){
- assert.throws(()=>run([{...result,...change}]),/Invalid claim/);
- }
+test("DG-10 malformed structured claims are rejected at runtime", () => {
+  for (const change of [
+    { rawDate: null },
+    { milestone: "eligibility", dateRole: "deadline" },
+    { milestone: "submission", dateRole: null },
+    { dateRole: "deadline" },
+    { milestone: "unknown" },
+    { sourceQuote: undefined },
+    { resolutionStatus: "guess" },
+    { contest: "  " },
+    { time: 123 },
+  ]) {
+    assert.throws(() => run([{ ...result, ...change }]), /Invalid claim/);
+  }
 });

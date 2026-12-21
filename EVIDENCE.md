@@ -18,3 +18,51 @@
 - These regression checks use hand-labelled claims as inputs. They measure rule behavior only. No extraction accuracy was scored.
 - npm run lint and npm run build passed. npm ci --dry-run --offline --no-audit verified lockfile consistency. Staged diff checks and a targeted secret pattern scan found no issues.
 - Push workflow configured for Linux and Node 24. No hosted run, deployment or browser persistence test this session.
+
+## Strict core review
+
+| Field | Entry |
+|---|---|
+| Date and lifecycle stage | 21 December 2026 — Review |
+| Goal | Challenge trust decisions in the saved-claim workflow. |
+| Codex features used | Source inspection and seven in-memory Node probes. |
+| Model and reasoning effort, and why | GPT-6 Codex, inherited session settings for a focused review. Exact effort unavailable. |
+| What Codex got wrong, and how it was caught | Twelve passing tests missed genuine quotes paired with false metadata. Probes reproduced misattribution, result-as-deadline, fabricated dates and eligibility, wrong anchors, circular replacement and ID collisions. The old supersession test rewarded unsupported retirement. |
+| Result: commit or pull request link | Reviewed [ec61684](https://github.com/Sidhu-985/deadlineguard/commit/ec61684a863c02fa43cab407d4cd03facb821d8e). Four critical, six high and four medium findings. Review changed no tests (12 before and after). |
+
+## Test-first remediation
+
+| Field | Entry |
+|---|---|
+| Date and lifecycle stage | 21 December 2026 — Build and Test |
+| Goal | Address DG-01 through DG-10 in two severity rounds without model calls or new dependencies. |
+| Codex features used | Working tree diff, patch editing, offline Node tests, selective Git staging, Biome, TypeScript and Next.js build. |
+| Model and reasoning effort, and why | GPT-6 Codex, inherited settings for incremental fixes. Exact effort unavailable. No model switch. |
+| What Codex got wrong, and how it was caught | DG-03 already caught a wrong anchor when its cached date disagreed. Matching the cached date to the wrong anchor exposed DG-05. TypeScript caught a stale prepare return type after the tests passed. Removed that annotation and reran checks. |
+| Result: commit or pull request link | [Finding commits](https://github.com/Sidhu-985/deadlineguard/compare/ab62bc0...11a7be0). Local commits only. Final working tree passed 33 tests, lint, type checking and production build. |
+
+The initial DG-03 partial change added five failing tests to the original 12 and then passed all 17. This session retained those changes. DG-01 first failed against the 12-test baseline. The five partial tests were restored before the DG-01 green run and staged only with DG-03. Counts show actual local runs. DG-04 replaced one unsafe test with three.
+
+| Finding | Regression | Failing tests before fix | Full suite passing after fix | Commit |
+|---|---|---:|---:|---|
+| DG-01 | Wrong contest | 1 | 18 | 12f7d88 |
+| DG-02 | Results used as deadlines | 1 | 19 | 1103c59 |
+| DG-03 | Unsupported dates and separate quote matches | 2 | 21 | cb693cc |
+| DG-04 | Unsupported or cyclic supersession | 2 | 23 | 4574719 |
+| DG-07 | Invalid claim IDs | 1 | 24 | 016fcc9 |
+| DG-10 | Invalid claim shapes | 1 | 25 | 489ec32 |
+| DG-08 | Required field states | 1 | 26 | 0e5afc7 |
+| DG-05 | Unrelated or contradictory anchors | 2 | 29 | 6dd40b9 |
+| DG-06 | Fabricated non-date values | 1 | 30 | 4931b11 |
+| DG-09 | Cutoff times, zones and precision | 2 | 33 | 11a7be0 |
+
+quoteVerified lists literal source matches. Claim verification additionally checks date grounding. Semantic checks determine admission to the active view. Decisions remain separate. These tests cover saved fixtures only. English wording checks are heuristic. Automatic replacement requires direct “new date replaces old date” evidence. Time comparison supports quoted 24-hour HH:MM with UTC or Indian IST.
+
+## Known issues
+
+| Finding | Severity | Deferred behaviour |
+|---|---|---|
+| DG-11 | Medium | Duplicate source IDs can mix evidence and publication metadata. |
+| DG-12 | Medium | Contest name variants can split groups. |
+| DG-13 | Medium | Other-contest summaries omit conflict lists. |
+| DG-14 | Medium | Malformed ordinal suffixes can pass parsing. Calendar boundaries need further tests. |
