@@ -148,6 +148,14 @@ function groupKey(c: Claim) {
     c.dateRole,
   ]);
 }
+// IST refers to India Standard Time in this contest. Unknown zones require review.
+function cutoff(c:Claim){
+ if(!c.time && !c.zone)return c.normalizedDate;
+ if(!c.normalizedDate || !c.time || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.time) ||
+   (c.zone!=="IST" && c.zone!=="UTC") || !c.sourceQuote.includes(c.time+" "+c.zone))return null;
+ const offset=c.zone==="IST"?"+05:30":"Z";
+ return new Date(c.normalizedDate+"T"+c.time+offset).toISOString();
+}
 function summarize(contest: string, active: Claim[]) {
   const items = active.filter((c) => c.contest === contest);
   const missing: string[] = [];
@@ -168,7 +176,8 @@ function summarize(contest: string, active: Claim[]) {
     if (!c.normalizedDate || !c.dateRole || c.dateRole === "closure") continue;
     const key = groupKey(c);
     const dates = groups.get(key) ?? new Map<string, string>();
-    if (!dates.has(c.normalizedDate)) dates.set(c.normalizedDate, c.id);
+    const instant=cutoff(c);
+    if (instant && !dates.has(instant)) dates.set(instant,c.id);
     groups.set(key, dates);
   }
   const alternatives = [...groups.values()];
@@ -235,7 +244,12 @@ export function analyze(
     ids.add(c.id);
   }
   const {claims,quoteVerified} = prepare(input, sources);
-  const trusted = claims.filter((c) => supported(c, claims));
+  const candidates = claims.filter(c=>supported(c,claims));
+  const trusted=candidates.filter(c=>{
+    if(!c.dateRole)return true;
+    if(!cutoff(c))return false;
+    return !!c.time || !candidates.some(peer=>peer.time && cutoff(peer) && groupKey(peer)===groupKey(c) && peer.normalizedDate===c.normalizedDate);
+  });
   const needsReview = claims
     .filter(
       (c) => !trusted.includes(c) || c.resolutionStatus === "unresolved",
@@ -270,11 +284,11 @@ export function analyze(
     const reviewed = new Set(
       peers
         .filter((c) => d.claimIds.includes(c.id))
-        .map((c) => c.normalizedDate),
+        .map(cutoff),
     );
     for (const c of peers) {
-      if (!reviewed.has(c.normalizedDate)) continue;
-      if (c.normalizedDate === chosen.normalizedDate) hidden.delete(c.id);
+      if (!reviewed.has(cutoff(c))) continue;
+      if (cutoff(c) === cutoff(chosen)) hidden.delete(c.id);
       else hidden.add(c.id);
     }
   }
@@ -291,7 +305,7 @@ export function analyze(
   const summary=summarize(target,active);
   const deadline=(c:Claim)=>c.contest===target && c.milestone==="submission" && c.dateRole==="deadline";
   const pending=claims.some(c=>deadline(c) && quoteVerified.includes(c.id) &&
-    c.resolutionStatus==="unresolved" && supported({...c,verified:true},claims));
+    (c.resolutionStatus==="unresolved" || !cutoff(c)) && supported({...c,verified:true},claims));
   const conflict=summary.conflicts.some(group=>active.some(c=>deadline(c)&&group.includes(c.id)));
   const status=(key:string)=>summary.missing.includes(key)?"missing":"available";
   const fieldStatus={

@@ -166,6 +166,27 @@ test("DG-03 invented and ambiguous dates fail grounding even with verified quote
  assert.deepEqual(v.quoteVerified,[result.id]);
  }
 });
+function cutoffs(time,zone,decisions=[]){
+ const items=[["17:00","IST"],[time,zone]].map(([time,zone],i)=>({
+ ...deadline,id:String(i),rawDate:"19 December 2026",time,zone,
+ sourceQuote:["PS5 + GTA 6 Submission Deadline 19 December 2026",time,zone].filter(Boolean).join(" ")
+ }));
+ return analyze(deadline.contest,[{...source,text:items.map(c=>c.sourceQuote).join("\n")}],items,decisions);
+}
+test("DG-09 different same-day cutoff times conflict and choices persist",()=>{
+ const v=cutoffs("23:59","IST");
+ assert.deepEqual(v.conflicts,[["0","1"]]);
+ const choice={action:"choose",claimIds:["0","1"],chosenId:"1",timestamp:"2026-12-21T12:00:00Z"};
+ assert.deepEqual(cutoffs("23:59","IST",[choice]).timeline,["1"]);
+});
+test("DG-09 equivalent UTC and IST instants combine",()=>{
+ assert.equal(cutoffs("11:30","UTC").timeline.length,1);
+});
+test("DG-09 date-only and ambiguous zones cannot silently merge with timed cutoffs",()=>{
+ for(const v of [cutoffs(undefined,undefined),cutoffs("17:00","CST")]){
+ assert.ok(v.needsReview.includes("1"));
+ }
+});
 test("DG-08 distinguish missing, unresolved, available and conflicting deadlines",()=>{
  const text="Build with Codex submission deadline tomorrow";
  const v=analyze(target,[{...source,text}],[{...deadline,contest:target,sourceQuote:text,rawDate:"tomorrow",normalizedDate:null,resolutionStatus:"unresolved"}]);
