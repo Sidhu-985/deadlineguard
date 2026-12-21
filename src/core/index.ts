@@ -189,6 +189,26 @@ function supported(c: Claim, claims: Claim[]) {
     a.verified && a.sourceId === c.sourceId && a.contest === c.contest && namesContest(a));
 }
 
+const roles: Record<Claim["milestone"], readonly Claim["dateRole"][]> = {
+  registration:["opens","closes","deadline"],
+  event:["starts","ends"],
+  submission:["opens","closes","deadline","closure"],
+  result:["announcement"],
+  other:["opens","closes","starts","ends","deadline","announcement","closure"],
+  entryMethod:[null], eligibility:[null],
+};
+function validShape(c:Claim){
+ const populated=(s:unknown)=>typeof s==="string" && !!s.trim();
+ if(!Object.hasOwn(roles,c.milestone) || !roles[c.milestone].includes(c.dateRole) ||
+    !["explicit","derived","unresolved"].includes(c.resolutionStatus) ||
+    !populated(c.sourceId) || typeof c.sourceQuote!=="string" || typeof c.verified!=="boolean" ||
+    (c.contest!==null && !populated(c.contest)) ||
+    (c.milestone==="other" && !populated(c.label)) ||
+    ![c.value,c.label,c.round,c.time,c.zone,c.anchorClaimId,c.supersedesId].every(v=>v===undefined||populated(v)))return false;
+ if(c.dateRole===null)return c.rawDate===null && c.normalizedDate===null && populated(c.value) && !c.time && !c.zone;
+ return populated(c.rawDate) && (c.normalizedDate===null || typeof c.normalizedDate==="string");
+}
+
 export function analyze(
   target: string,
   sources: readonly Source[],
@@ -199,6 +219,7 @@ export function analyze(
   for (const c of input) {
     if (typeof c?.id !== "string" || !c.id.trim() || ids.has(c.id))
       throw new TypeError("Expected a unique, non-empty claim ID");
+    if(!validShape(c))throw new TypeError('Invalid claim structure');
     ids.add(c.id);
   }
   const {claims,quoteVerified} = prepare(input, sources);

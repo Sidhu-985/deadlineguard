@@ -89,7 +89,7 @@ test("duplicates retain evidence, rounds and roles stay distinct", () => {
     result,
     { ...result, id: "copy" },
     { ...extra.claim, round: "final" },
-    { ...extra.claim, id: "role", dateRole: "starts" },
+    { ...extra.claim, id: "role", milestone: "event", dateRole: "starts" },
   ]);
   assert.equal(view.timeline.length, 3);
   assert.equal(view.claims.length, 4);
@@ -190,4 +190,9 @@ test("DG-04 circular references and unknown predecessors require review",()=>{
 });
 test("DG-07 duplicate or blank claim IDs are rejected",()=>{
  for(const id of [result.id," ",""]) assert.throws(()=>run([result,{...extra.claim,id}]),/claim ID/);
+});
+test("DG-10 malformed structured claims are rejected at runtime",()=>{
+ for(const change of [{rawDate:null},{milestone:"eligibility",dateRole:"deadline"},{milestone:"submission",dateRole:null},{dateRole:"deadline"},{milestone:"unknown"},{sourceQuote:undefined},{resolutionStatus:"guess"},{contest:"  "},{time:123}]){
+ assert.throws(()=>run([{...result,...change}]),/Invalid claim/);
+ }
 });
