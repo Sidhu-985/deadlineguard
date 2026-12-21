@@ -352,3 +352,17 @@ test("DG-10 malformed structured claims are rejected at runtime", () => {
     assert.throws(() => run([{ ...result, ...change }]), /Invalid claim/);
   }
 });
+
+test("DG-11 reject duplicate source IDs before resolving publication dates", () => {
+  const duplicate = {
+    ...source,
+    text: "SYNTHETIC",
+    publicationDate: "2027-01-01",
+  };
+  for (const pair of [
+    [source, duplicate],
+    [duplicate, source],
+  ]) {
+    assert.throws(() => analyze(target, pair, claims), /source ID/);
+  }
+});

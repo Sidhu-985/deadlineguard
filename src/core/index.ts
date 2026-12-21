@@ -313,6 +313,16 @@ export function analyze(
   input: readonly Claim[],
   decisions: readonly Decision[] = [],
 ) {
+  const sourceIds = new Set<string>();
+  for (const source of sources) {
+    if (
+      typeof source?.id !== "string" ||
+      !source.id.trim() ||
+      sourceIds.has(source.id)
+    )
+      throw new TypeError("Expected a unique, non-empty source ID");
+    sourceIds.add(source.id);
+  }
   const ids = new Set<string>();
   for (const c of input) {
     if (typeof c?.id !== "string" || !c.id.trim() || ids.has(c.id))
