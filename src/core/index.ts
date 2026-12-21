@@ -56,18 +56,23 @@ function valid(day?: string | null): day is string {
 }
 function explicitDate(c: Claim) {
   const match = c.rawDate?.match(
-    /^(\d{1,2})(?:st|nd|rd|th)? ([a-z]+) (\d{4})(?: \(Today\))?$/i,
+    /^(\d{1,2})(st|nd|rd|th)? ([a-z]+) (\d{4})(?: \(Today\))?$/i,
   );
   if (!match) return valid(c.rawDate) ? c.rawDate : null;
+  const [, digits, suffix, monthName, year] = match;
+  const day = Number(digits);
+  const expected =
+    day >= 11 && day <= 13
+      ? "th"
+      : (["th", "st", "nd", "rd"][day % 10] ?? "th");
+  if (suffix && suffix.toLowerCase() !== expected) return null;
   const month =
     "january february march april may june july august september october november december"
       .split(" ")
-      .indexOf(match[2].toLowerCase()) + 1;
-  return [
-    match[3],
-    String(month).padStart(2, "0"),
-    match[1].padStart(2, "0"),
-  ].join("-");
+      .indexOf(monthName.toLowerCase()) + 1;
+  return [year, String(month).padStart(2, "0"), digits.padStart(2, "0")].join(
+    "-",
+  );
 }
 function matchesDate(c: Claim, day: string | null) {
   return valid(day) && (c.normalizedDate === null || c.normalizedDate === day);

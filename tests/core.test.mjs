@@ -399,3 +399,57 @@ test("DG-13 other contest conflicts stay visible and separate from the target", 
   assert.equal(v.otherContests.length, 1);
   assert.deepEqual(v.otherContests[0].conflicts, [[deadline.id, later.id]]);
 });
+
+function syntheticDay(rawDate, publicationDate) {
+  const text = `SYNTHETIC Build with Codex results ${rawDate}`;
+  return analyze(
+    target,
+    [{ ...extra, text, publicationDate }],
+    [{ ...extra.claim, rawDate, normalizedDate: null, sourceQuote: text }],
+  ).claims[0];
+}
+test("DG-14 reject malformed ordinal suffixes", () => {
+  for (const day of [
+    "1th",
+    "2st",
+    "3nd",
+    "11st",
+    "12nd",
+    "13rd",
+    "21th",
+    "22th",
+    "23th",
+    "31th",
+  ]) {
+    const c = syntheticDay(`${day} January 2027`);
+    assert.equal(c.verified, false, day);
+    assert.equal(c.normalizedDate, null);
+  }
+});
+test("DG-14 accept valid ordinals and check calendar boundaries", () => {
+  for (const day of [
+    "1st",
+    "2nd",
+    "3rd",
+    "11th",
+    "12th",
+    "13th",
+    "21st",
+    "22nd",
+    "23rd",
+    "31st",
+  ]) {
+    assert.ok(syntheticDay(`${day} January 2027`).verified, day);
+  }
+  for (const day of ["31st April 2027", "29th February 2027", "03/04/2027"])
+    assert.equal(syntheticDay(day).verified, false);
+  assert.equal(syntheticDay("29th February 2028").normalizedDate, "2028-02-29");
+  assert.equal(
+    syntheticDay("tomorrow", "2026-12-31").normalizedDate,
+    "2027-01-01",
+  );
+  assert.equal(
+    syntheticDay("tomorrow", "2028-02-28").normalizedDate,
+    "2028-02-29",
+  );
+});
