@@ -366,3 +366,19 @@ test("DG-11 reject duplicate source IDs before resolving publication dates", () 
     assert.throws(() => analyze(target, pair, claims), /source ID/);
   }
 });
+
+test("DG-12 case and whitespace variants share one conflict without rewriting claims", () => {
+  const variant = { ...extra.claim, contest: "  BUILD   with Codex " };
+  const v = analyze(" build WITH codex ", sources, [result, variant]);
+  assert.deepEqual(v.conflicts, [[result.id, variant.id]]);
+  assert.deepEqual(v.otherContests, []);
+  assert.equal(v.claims[1].contest, variant.contest);
+});
+test("DG-12 variants share deadline evidence and anchors", () => {
+  const v = analyze("ps5 + gta 6 challenge", sources, [
+    deadline,
+    { ...closure, contest: "PS5 + GTA 6 CHALLENGE" },
+  ]);
+  assert.equal(v.fieldStatus.submissionDeadline, "available");
+  assert.deepEqual(v.supportingClaims, [closure.id]);
+});

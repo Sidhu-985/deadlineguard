@@ -85,6 +85,10 @@ function quotedDate(c: Claim) {
   );
 }
 
+function contestKey(name: string | null) {
+  return name?.trim().replace(/\s+/g, " ").toLowerCase() ?? "";
+}
+
 function prepare(input: readonly Claim[], sources: readonly Source[]) {
   const texts = new Map(sources.map((s) => [s.id, lf(s.text)]));
   const quoteVerified = input
@@ -120,7 +124,7 @@ function prepare(input: readonly Claim[], sources: readonly Source[]) {
           (c.dateRole !== "closure" || a.dateRole === "deadline") &&
           a.verified &&
           a.sourceId === c.sourceId &&
-          a.contest === c.contest &&
+          contestKey(a.contest) === contestKey(c.contest) &&
           a.resolutionStatus === "explicit",
       );
       const published = sources.find(
@@ -156,7 +160,7 @@ function prepare(input: readonly Claim[], sources: readonly Source[]) {
 }
 function groupKey(c: Claim) {
   return JSON.stringify([
-    c.contest,
+    contestKey(c.contest),
     c.milestone,
     c.milestone === "other" ? c.label : null,
     c.round,
@@ -178,7 +182,9 @@ function cutoff(c: Claim) {
   return new Date(`${c.normalizedDate}T${c.time}${offset}`).toISOString();
 }
 function summarize(contest: string, active: Claim[]) {
-  const items = active.filter((c) => c.contest === contest);
+  const items = active.filter(
+    (c) => contestKey(c.contest) === contestKey(contest),
+  );
   const missing: string[] = [];
   if (
     !items.some(
@@ -212,11 +218,8 @@ function summarize(contest: string, active: Claim[]) {
   return { contest, timeline, missing, supportingClaims, conflicts };
 }
 function namesContest(c: Claim) {
-  const name = c.contest
-    ?.trim()
-    .replace(/ Challenge$/i, "")
-    .toLowerCase();
-  return !!name && c.sourceQuote.toLowerCase().includes(name);
+  const name = contestKey(c.contest).replace(/ challenge$/, "");
+  return !!name && contestKey(c.sourceQuote).includes(name);
 }
 
 function supported(c: Claim, claims: Claim[]) {
@@ -248,7 +251,7 @@ function supported(c: Claim, claims: Claim[]) {
         a.id === c.anchorClaimId &&
         a.verified &&
         a.sourceId === c.sourceId &&
-        a.contest === c.contest &&
+        contestKey(a.contest) === contestKey(c.contest) &&
         namesContest(a),
     )
   );
@@ -394,8 +397,10 @@ export function analyze(
   }
   const active = eligible.filter((c) => !hidden.has(c.id));
   const otherContests = [];
-  for (const name of new Set(active.map((c) => c.contest))) {
-    if (!name || name === target) continue;
+  const seen = new Set([contestKey(target)]);
+  for (const { contest: name } of active) {
+    if (!name || seen.has(contestKey(name))) continue;
+    seen.add(contestKey(name));
     const { contest, timeline, missing, supportingClaims } = summarize(
       name,
       active,
@@ -404,7 +409,7 @@ export function analyze(
   }
   const summary = summarize(target, active);
   const deadline = (c: Claim) =>
-    c.contest === target &&
+    contestKey(c.contest) === contestKey(target) &&
     c.milestone === "submission" &&
     c.dateRole === "deadline";
   const pending = claims.some(
