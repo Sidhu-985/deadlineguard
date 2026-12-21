@@ -1,5 +1,18 @@
 # DeadlineGuard evidence log
 
+## Fresh-clone lint regression
+
+| Field | Entry |
+|---|---|
+| Date and lifecycle stage | 21 December 2026 — Test and Automate |
+| Goal | Make lint independent of any earlier Next.js build or development server. |
+| Codex features used | Git clones in two temporary directories, npm scripts, TypeScript diagnostics and Git ignore checks. |
+| Model and reasoning effort, and why | GPT-6 Codex, inherited settings for a reproducible CI failure. Exact effort unavailable. |
+| What Codex got wrong, and how it was caught | Earlier local checks reused ignored Next.js declarations from a prior build. GitHub Actions caught the missing setup on c595eec. A clean clone reproduced TS2591 for node:fs and TS2882 for ./demo.css after npm ci. Biome passed. |
+| Result: commit or pull request link | [a366636](https://github.com/Sidhu-985/deadlineguard/commit/a366636) runs next typegen before tsc --noEmit in the lint script. |
+
+The second temporary clone started without next-env.d.ts or .next. On Windows with Node 26.13.1, npm ci, npm run lint, npm test (40 passed) and npm run build passed in that order. Git ignored next-env.d.ts and .next/types and the clone stayed clean. The hosted Linux and Node 24 rerun is unverified.
+
 ## Saved structured data milestone
 
 | Field | Entry |

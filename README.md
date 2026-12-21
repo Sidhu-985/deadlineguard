@@ -8,4 +8,4 @@ The demo compares sample 01 (12 February 2027) with a fictional SYNTHETIC result
 
 Use Node.js 24 on a Next.js host with `npm ci` and `npm run build`. Keep the checked-in samples and tests/fixtures directory available during the build. The home page is prerendered from saved data only. No model, API key or environment variables are required. Preview the production build with `npx next start`.
 
-**Live URL** — [pending deployment]
+**Live URL** — [DeadlineGuard demo](https://deadlineguard-tan.vercel.app)
