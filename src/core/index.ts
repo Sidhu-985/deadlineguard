@@ -188,7 +188,12 @@ function namesContest(c: Claim) {
 
 function supported(c: Claim, claims: Claim[]) {
   if (!c.verified || !c.contest) return false;
-  if (!c.dateRole) return true;
+  if (!c.dateRole) {
+    if (!c.value || !lf(c.sourceQuote).includes(lf(c.value)) || c.resolutionStatus !== "explicit") return false;
+    const cue=c.milestone==="eligibility" ? /\b(eligible|eligibility|only|open to|must be)\b/i :
+      /\b(apply|enter|register|submit|entry form|submission form)\b/i;
+    return cue.test(c.value);
+  }
   if (c.milestone === "submission" && c.dateRole === "deadline" &&
     (!/\b(submission[s]?|submit)\b/i.test(c.sourceQuote) ||
       /\bresults?\b/i.test(c.sourceQuote))) return false;

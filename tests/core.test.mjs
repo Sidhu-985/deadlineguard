@@ -194,6 +194,14 @@ test("DG-05 contradictory publication date needs review",()=>{
  const v=analyze(target,[{...source,publicationDate:"2026-12-21"}],[deadline,closure]);
  assert.equal(v.claims[1].normalizedDate,null);
 });
+test("DG-06 result evidence cannot supply invented eligibility or entry methods",()=>{
+ for(const [milestone,value] of [["eligibility","Everyone is eligible"],["entryMethod","Apply through the official portal"],["eligibility",result.sourceQuote]]){
+ const v=run([{...result,milestone,value,rawDate:null,normalizedDate:null,dateRole:null}]);
+ assert.ok(v.missing.includes(milestone));
+ assert.deepEqual(v.needsReview,[result.id]);
+ assert.deepEqual(v.quoteVerified,[result.id]);
+ }
+});
 test("DG-03 an ISO day cannot be truncated from a longer timestamp-like date",()=>{
  const text="Build with Codex results 2027-02-12-13";
  const v=analyze(target,[{...source,text}],[{...result,sourceQuote:text,rawDate:"2027-02-12"}]);
