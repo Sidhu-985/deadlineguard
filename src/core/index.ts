@@ -58,7 +58,7 @@ function explicitDate(c: Claim) {
   const match = c.rawDate?.match(
     /^(\d{1,2})(?:st|nd|rd|th)? ([a-z]+) (\d{4})(?: \(Today\))?$/i,
   );
-  if (!match) return c.normalizedDate;
+  if (!match) return valid(c.rawDate) ? c.rawDate : null;
   const month =
     "january february march april may june july august september october november december"
       .split(" ")
@@ -69,22 +69,39 @@ function explicitDate(c: Claim) {
     match[1].padStart(2, "0"),
   ].join("-");
 }
+function matchesDate(c: Claim, day: string | null) {
+  return valid(day) && (c.normalizedDate === null || c.normalizedDate === day);
+}
+
+function quotedDate(c: Claim) {
+  if (!c.dateRole) return c.rawDate === null && c.normalizedDate === null;
+  // Match complete expressions so "2 February" cannot match "12 February".
+  const expressions =
+    /\b(?:\d{1,2}(?:st|nd|rd|th)? [a-z]+ \d{4}\b(?: \(Today\))?|\d{4}-\d\d-\d\d\b(?!-\d)|today\b|tomorrow\b)/gi;
+  if (!c.rawDate || !c.sourceQuote.match(expressions)?.includes(c.rawDate))
+    return false;
+  return (
+    /^(today|tomorrow)$/i.test(c.rawDate) || matchesDate(c, explicitDate(c))
+  );
+}
+
 function prepare(input: readonly Claim[], sources: readonly Source[]): Claim[] {
   const texts = new Map(sources.map((s) => [s.id, lf(s.text)]));
+  const quoteVerified = input.filter(c => c.sourceQuote.trim() && texts.get(c.sourceId)?.includes(lf(c.sourceQuote))).map(c => c.id);
   const checked = input.map((c) => ({
     ...c,
-    verified:
-      !!c.sourceQuote.trim() &&
-      !!texts.get(c.sourceId)?.includes(lf(c.sourceQuote)),
+    verified: quoteVerified.includes(c.id) && quotedDate(c),
   }));
-  return checked.map((c): Claim => {
+  const claims = checked.map((c): Claim => {
     if (!c.dateRole) return c;
     const word = c.rawDate?.toLowerCase();
     const unresolved: Claim = {
       ...c,
+      verified: false,
       normalizedDate: null,
       resolutionStatus: "unresolved",
     };
+    if (!c.verified) return unresolved;
     if (word === "tomorrow" || word === "today") {
       const anchor = checked.find(
         (a) =>
@@ -100,9 +117,11 @@ function prepare(input: readonly Claim[], sources: readonly Source[]): Claim[] {
       if (!valid(base)) return unresolved;
       const date = new Date(base);
       if (word === "tomorrow") date.setUTCDate(date.getUTCDate() + 1);
+      const day = date.toISOString().slice(0, 10);
+      if (!matchesDate(c, day)) return unresolved;
       return {
         ...c,
-        normalizedDate: date.toISOString().slice(0, 10),
+        normalizedDate: day,
         resolutionStatus: "derived",
       };
     }
@@ -111,6 +130,7 @@ function prepare(input: readonly Claim[], sources: readonly Source[]): Claim[] {
       ? { ...c, normalizedDate: day }
       : unresolved;
   });
+  return {claims,quoteVerified};
 }
 function groupKey(c: Claim) {
   return JSON.stringify([
@@ -175,7 +195,7 @@ export function analyze(
   input: readonly Claim[],
   decisions: readonly Decision[] = [],
 ) {
-  const claims = prepare(input, sources);
+  const {claims,quoteVerified} = prepare(input, sources);
   const trusted = claims.filter((c) => supported(c, claims));
   const needsReview = claims
     .filter(
@@ -224,6 +244,7 @@ export function analyze(
   return {
     ...summarize(target, active),
     claims,
+    quoteVerified,
     needsReview,
     otherContests,
     decisions,

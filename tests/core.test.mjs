@@ -21,6 +21,28 @@ const both = [...claims, extra.claim];
 const run = (items = claims, decisions = []) =>
   analyze(target, sources, items, decisions);
 
+for (const [reason, change] of [
+  ["raw date absent from quote", { rawDate: "14th February 2027" }],
+  ["wrong normalized date", { normalizedDate: "2027-02-14" }],
+  [
+    "partial day match",
+    { rawDate: "2th February 2027", normalizedDate: "2027-02-02" },
+  ],
+  ["unsupported fragment", { rawDate: "February" }],
+]) {
+  test(`genuine quote cannot verify a claim with ${reason}`, () => {
+    const view = run([{ ...result, ...change, verified: true }]);
+    assert.equal(view.claims[0].verified, false);
+    assert.deepEqual(view.timeline, []);
+    assert.deepEqual(view.needsReview, [result.id]);
+  });
+}
+
+test("a mismatched derived date fails verification", () => {
+  const view = run([deadline, { ...closure, normalizedDate: "2026-12-21" }]);
+  assert.equal(view.claims[1].verified, false);
+});
+
 test("01: target timeline, gaps, review and other contest match the labelled example", () => {
   const view = run();
   for (const key of [
@@ -140,4 +162,18 @@ test("DG-02 result evidence cannot establish a deadline",()=>{
  const v=run([{...result,milestone:"submission",dateRole:"deadline"}]);
  assert.ok(v.missing.includes("submissionDeadline"));
  assert.deepEqual(v.needsReview,[result.id]);
+});
+test("DG-03 invented and ambiguous dates fail grounding even with verified quotes",()=>{
+ for (const rawDate of ["1st October 2028","03/04/2027"]){
+ const text=rawDate.includes("/")?"Build with Codex results "+rawDate:result.sourceQuote;
+ const v=analyze(target,[{...source,text}],[{...result,sourceQuote:text,rawDate,normalizedDate:"2028-10-01"}]);
+ assert.equal(v.claims[0].verified,false);
+ assert.deepEqual(v.timeline,[]);
+ assert.deepEqual(v.quoteVerified,[result.id]);
+ }
+});
+test("DG-03 an ISO day cannot be truncated from a longer timestamp-like date",()=>{
+ const text="Build with Codex results 2027-02-12-13";
+ const v=analyze(target,[{...source,text}],[{...result,sourceQuote:text,rawDate:"2027-02-12"}]);
+ assert.equal(v.claims[0].verified,false);
 });
